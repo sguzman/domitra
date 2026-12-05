@@ -2,7 +2,6 @@ import {defaults,temperature,trace} from './thermal.mjs';
 import {runCompiler} from './compiler-client.mjs';
 const p={...defaults};
 let compiled=null, pending=null;
-let downloadedArchive=null;
 function invalidate(){pending?.abort();pending=null;compiled=null;$('engineStatus').textContent='Analytical engine · parameters changed';$('engineTag').textContent='SYNTHETIC · ANALYTIC';$('compile').disabled=false;}
 
 const $=id=>document.getElementById(id);
@@ -45,18 +44,11 @@ $('play').addEventListener('click',()=>{
 });
 $('cursor').addEventListener('input',()=>{elapsed=Number($('cursor').value);render();});
 $('reset').addEventListener('click',()=>{stop();invalidate();elapsed=0;Object.assign(p,defaults);for(const [k,,,,,unit] of specs){$('param-'+k).value=p[k];$('out-'+k).textContent=p[k]+' '+unit;}$('cursor').value=0;render();});
-$('fetchCompiler').addEventListener('click',async()=>{
- const button=$('fetchCompiler');button.disabled=true;
- $('engineStatus').textContent='Downloading upstream compiler…';
- try{const response=await fetch('https://playground.openmodelica.org/OpenModelicaCompiler-web-1.28.zip',{mode:'cors',signal:AbortSignal.timeout(180000)});if(!response.ok)throw Error('HTTP '+response.status);const file=await response.blob();if(file.size>200000000)throw Error('Archive too large');downloadedArchive=file;$('engineStatus').textContent='Downloaded · checksum will be verified when run';}
- catch(e){$('engineStatus').textContent='Automatic download unavailable · select the official ZIP manually';}
- finally{button.disabled=false;}
-});
 $('compilerArchive').addEventListener('change',()=>{invalidate();$('engineStatus').textContent=$('compilerArchive').files.length?'Compiler ZIP selected · verified when run':'Analytical engine · select compiler ZIP';render();});
 $('compile').addEventListener('click',async()=>{
  stop();invalidate();const controller=new AbortController();pending=controller;
  $('compile').disabled=true;$('engineStatus').textContent='Compiling and simulating Modelica…';
- try{const result=await runCompiler(p,{signal:controller.signal,archive:$('compilerArchive').files[0]||downloadedArchive});if(pending!==controller)return;
+ try{const result=await runCompiler(p,{signal:controller.signal,archive:$('compilerArchive').files[0]});if(pending!==controller)return;
  compiled=result.samples;$('engineTag').textContent='SYNTHETIC · MODELICA WASM';$('engineStatus').textContent='Modelica solver · '+result.version;render();
  }catch(e){if(pending===controller)$('engineStatus').textContent='Compiler unavailable: '+e.message+' · analytical engine active';}
  finally{if(pending===controller){pending=null;$('compile').disabled=false;}}

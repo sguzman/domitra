@@ -20,3 +20,6 @@ Root submodule pins:
 These are source provenance, not proof of complete corresponding source. Nested dependencies, exact build configuration and bundled runtime notices still need verification. Do not publish binary mirror solely on the basis of this list.
 
 Next: test actual GET CORS for archive and compiler assets; if absent, request upstream support or complete redistribution audit. No external contact has been sent.
+
+## GET diagnostics (2026-12-05)
+Run 47521132108 confirmed HTTP 206 for all three upstream assets, with COOP/COEP but no Access-Control-Allow-Origin. Direct download cannot currently work in a normal cross-origin browser. All five workflows for e5df941 passed, including hosted UI run 47521166624. Disable the speculative download button until upstream support exists. Request CORS for the pinned ZIP or pursue a separately reviewed compliant mirror; no external request sent. No binary redistribution performed.
