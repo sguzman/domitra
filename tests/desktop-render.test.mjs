@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {project,corners,scene,caseEdges} from '../docs/desktop-geometry.mjs';
+const g=JSON.parse(readFileSync(new URL('../docs/data/desktop-geometry.json',import.meta.url)));
+test('3D projection rotates and preserves center',()=>{assert.deepEqual(project(g.case.size.map(v=>v/2),g.case.size,.5,.2),[300,250,0]);assert.notDeepEqual(project([0,0,0],g.case.size,0,0),project([0,0,0],g.case.size,1,.2));assert.equal(corners([0,0,0],[1,1,1]).length,8);});
+test('scene contains every component and finite depth-sorted faces',()=>{for(const a of [0,.5,1.5,3]){const s=scene(g,a,.22);assert.equal(new Set(s.map(v=>v.id)).size,g.components.length);assert(s.every(v=>Number.isFinite(v.depth)&&!v.points.includes('NaN')));assert(s.every((v,i)=>i===0||v.depth>=s[i-1].depth));}assert.equal(caseEdges(g,.5,.2,1).length,12);});

@@ -30,7 +30,7 @@
         0.012
       ],
       "thermalNode": "board",
-      "zone": "rear",
+      "zone": "upper",
       "provenance": "assumed",
       "rotationDegrees": [
         0,
