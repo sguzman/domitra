@@ -5,7 +5,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 url=https://playground.openmodelica.org/OpenModelicaCompiler-web-1.28.zip
 curl --fail --location --retry 2 --max-time 180 --max-filesize 200000000 "$url" -o "$work/compiler.zip"
-sha256sum "$work/compiler.zip"
+printf "%s  %s\n" 8eba87fab5b6cf7e95a2038ecb2bc841935bd422d21a7855cf69fe06405e8ea2 "$work/compiler.zip" | sha256sum -c -
 unzip -q "$work/compiler.zip" -d "$work/bundle"
 entry="$(find "$work/bundle" -type f -path '*/omc/OpenModelicaCompiler.js' -print -quit)"
 test -n "$entry"
