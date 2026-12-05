@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {desktopSource,desktopDefaults,desktopColumns} from '../docs/desktop-model.mjs';
+const source=readFileSync(new URL('../models/DesktopCoupled.mo',import.meta.url),'utf8');
+test('desktop parameter whitelist covers canonical model',()=>{const s=desktopSource(source,{...desktopDefaults,cpuLimit:45,ambient:308.15,useCache:true,pcieLanes:4});assert.match(s,/cpuLimit\(unit="W"\)=45;/);assert.match(s,/initialTemperature\(unit="K"\)=308.15;/);assert.match(s,/useCache=true;/);assert.match(s,/pcieLanes\(min=1\)=4;/);assert.equal(new Set(desktopColumns).size,desktopColumns.length);});
+test('rejects unsupported or invalid desktop settings',()=>{for(const p of [{unknown:1},{cpuLimit:0},{pcieLanes:1.5},{useCache:'true'},{gpuClockGHz:NaN}])assert.throws(()=>desktopSource(source,p));});

@@ -1,5 +1,6 @@
 // Runtime adapter. Compiler assets are obtained from upstream separately.
 import {compilerArchive} from './compiler-archive.mjs';
+import {desktopSource,desktopColumns} from './desktop-model.mjs';
 let omc;
 async function init(archive,progress){
  if(omc)return;
@@ -29,27 +30,31 @@ async function init(archive,progress){
  globalThis.__omcWasmBlob=file=>{if(assets)return assets.get('wasm-blobs/'+file)||null;try{const req=new XMLHttpRequest();req.open('GET',new URL('wasm-blobs/'+file,root),false);req.responseType='arraybuffer';req.send();return req.status===200?new Uint8Array(req.response):null;}catch{return null;}};
  candidate.omc_enable_wasm_blobs();omc=candidate;
 }
-self.onmessage=async({data:{id,p,archive}})=>{
+self.onmessage=async({data:{id,p,archive,model='ThermalMass'}})=>{
  try{
  const progress=(stage,loaded=0,total=0)=>self.postMessage({id,progress:{stage,loaded,total}});
  await init(archive,progress);
  progress('model');
- const response=await fetch('./models/ThermalMass.mo');if(!response.ok)throw Error('Model source unavailable');
+ if(!['ThermalMass','DesktopCoupled'].includes(model))throw Error('Unsupported model');
+ const response=await fetch('./models/'+model+'.mo');if(!response.ok)throw Error('Model source unavailable');
  let source=await response.text();
- for(const k of ['C','G','P','Ta','T0']){
+ if(model==='DesktopCoupled')source=desktopSource(source,p);
+ else for(const k of ['C','G','P','Ta','T0']){
   if(!Number.isFinite(p[k]))throw Error('Invalid parameter '+k);
   const re=new RegExp('(parameter Real '+k+'\\([^\\n]*?\\) = )[-\\d.]+');
   if(!re.test(source))throw Error('Missing parameter '+k);
   source=source.replace(re,(_,prefix)=>prefix+String(p[k]));
  }
  const ev=s=>String(omc.omc_eval(s));
- ev('deleteClass(ThermalMass)');ev('getErrorString()');
+ ev('deleteClass('+model+')');ev('getErrorString()');
  if(ev('loadString('+JSON.stringify(source)+')').trim()!=='true')throw Error(ev('getErrorString()'));
  progress('simulate');
- const result=ev('simulate(ThermalMass, startTime=0, stopTime=3600, numberOfIntervals=60, tolerance=1e-8)');
+ const desktop=model==='DesktopCoupled';
+ const result=ev('simulate('+model+', startTime=0, stopTime='+(desktop?900:3600)+', numberOfIntervals='+(desktop?90:60)+', tolerance=1e-8)');
  if(!/resultFile\s*=\s*"[^"]+"/.test(result))throw Error(result+' '+ev('getErrorString()'));
  progress('results');
- const samples=Array.from({length:61},(_,i)=>{const t=i*60,raw=ev('val(T, '+t+'.0)'),v=Number(raw);if(!raw.trim()||!Number.isFinite(v))throw Error('Invalid solver result');return [t,v];});
- self.postMessage({id,ok:true,samples,version:ev('getVersion()').trim()});
+ const columns=desktop?desktopColumns:['T'];
+ const samples=Array.from({length:desktop?91:61},(_,i)=>{const t=i*(desktop?10:60);return [t,...columns.map(k=>{const raw=ev('val('+k+', '+t+'.0)'),v=Number(raw);if(!raw.trim()||!Number.isFinite(v))throw Error('Invalid solver result '+k+' at '+t);return v;})];});
+ self.postMessage({id,ok:true,samples,columns,model,version:ev('getVersion()').trim()});
  }catch(e){self.postMessage({id,ok:false,error:String(e)});}
 };
