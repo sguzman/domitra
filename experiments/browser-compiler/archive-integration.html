@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import {runCompiler} from './compiler-client.mjs';
+import {defaults,temperature} from './thermal.mjs';
+try{
+ const archive=await (await fetch('./compiler-test.zip')).blob();
+ let rejected=false;try{await runCompiler(defaults,{archive:new Blob(['bad archive'])});}catch(e){rejected=String(e).includes('checksum mismatch');}
+ if(!rejected)throw Error('Bad archive not rejected');
+ const p={C:12000,G:7,P:180,Ta:28,T0:47};
+ const result=await runCompiler(p,{archive});
+ if(result.samples.length!==61)throw Error('Wrong sample count');
+ let max=0;for(const [t,v] of result.samples){const error=Math.abs(v-temperature(t,p));if(!Number.isFinite(error)||error>=0.001)throw Error('Parity '+error);max=Math.max(max,error);}
+ window.probeResult={ok:true,isolated:crossOriginIsolated,max,checksumRejection:rejected};
+}catch(e){window.probeResult={ok:false,error:String(e)};}
+</script>

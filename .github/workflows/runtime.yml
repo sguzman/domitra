@@ -18,8 +18,11 @@ jobs:
       - run: |
           mkdir -p /tmp/domitra-runtime
           cp -a docs/. /tmp/domitra-runtime/
-          bash scripts/stage-compiler.sh /tmp/domitra-runtime
+          DOMITRA_KEEP_ARCHIVE=1 bash scripts/stage-compiler.sh /tmp/domitra-runtime
           cp experiments/browser-compiler/integration.html /tmp/domitra-runtime/probe.html
+          node experiments/browser-compiler/chrome-probe.mjs /tmp/domitra-runtime
+          rm -rf /tmp/domitra-runtime/compiler
+          cp experiments/browser-compiler/archive-integration.html /tmp/domitra-runtime/probe.html
           node experiments/browser-compiler/chrome-probe.mjs /tmp/domitra-runtime
       - name: Inspect upstream cross-origin headers
         run: |

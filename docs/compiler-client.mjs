@@ -1,5 +1,5 @@
 // One request per worker; cancellation discards stale calculations.
-export function runCompiler(p,{signal,timeout=120000}={}){
+export function runCompiler(p,{signal,archive,timeout=120000}={}){
  return new Promise((resolve,reject)=>{
   if(signal?.aborted){reject(new Error('Cancelled'));return;}
   const worker=new Worker(new URL('./compiler-worker.mjs',import.meta.url),{type:'module'});
@@ -9,6 +9,6 @@ export function runCompiler(p,{signal,timeout=120000}={}){
   signal?.addEventListener('abort',abort,{once:true});
   worker.onmessage=({data})=>{if(data.id!==1)return;data.ok?finish(null,data):finish(new Error(data.error));};
   worker.onerror=e=>finish(new Error(e.message||'Compiler worker failed'));
-  worker.postMessage({id:1,p:{...p}});
+  worker.postMessage({id:1,p:{...p},archive});
  });
 }

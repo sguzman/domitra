@@ -1,20 +1,30 @@
 // Runtime adapter. Compiler assets are obtained from upstream separately.
+import {compilerArchive} from './compiler-archive.mjs';
 let omc;
-async function init(){
+async function init(archive){
  if(omc)return;
  const root=new URL('./compiler/',import.meta.url);
- const candidate=await import(new URL('omc/OpenModelicaCompiler.js',root).href);
- const wasm=await fetch(new URL('omc/OpenModelicaCompiler_bg.wasm',root));
- if(!wasm.ok)throw Error('Compiler assets unavailable: '+wasm.status);
- candidate.initSync({module:await wasm.arrayBuffer()});
+ const assets=archive?await compilerArchive(archive):null;
+ let candidate,wasm;
+ if(assets){
+  const moduleURL=URL.createObjectURL(new Blob([assets.get('omc/OpenModelicaCompiler.js')],{type:'text/javascript'}));
+  try{candidate=await import(moduleURL);}finally{URL.revokeObjectURL(moduleURL);}
+  wasm=assets.get('omc/OpenModelicaCompiler_bg.wasm');
+ }else{
+  candidate=await import(new URL('omc/OpenModelicaCompiler.js',root).href);
+  const response=await fetch(new URL('omc/OpenModelicaCompiler_bg.wasm',root));
+  if(!response.ok)throw Error('Compiler assets unavailable: '+response.status);
+  wasm=await response.arrayBuffer();
+ }
+ candidate.initSync({module:wasm});
  candidate.omc_set_env('OPENMODELICAHOME','/usr');
  if(!candidate.omc_init())throw Error('Compiler initialization failed');
- globalThis.__omcWasmBlob=file=>{try{const req=new XMLHttpRequest();req.open('GET',new URL('wasm-blobs/'+file,root),false);req.responseType='arraybuffer';req.send();return req.status===200?new Uint8Array(req.response):null;}catch{return null;}};
+ globalThis.__omcWasmBlob=file=>{if(assets)return assets.get('wasm-blobs/'+file)||null;try{const req=new XMLHttpRequest();req.open('GET',new URL('wasm-blobs/'+file,root),false);req.responseType='arraybuffer';req.send();return req.status===200?new Uint8Array(req.response):null;}catch{return null;}};
  candidate.omc_enable_wasm_blobs();omc=candidate;
 }
-self.onmessage=async({data:{id,p}})=>{
+self.onmessage=async({data:{id,p,archive}})=>{
  try{
- await init();
+ await init(archive);
  const response=await fetch('./models/ThermalMass.mo');if(!response.ok)throw Error('Model source unavailable');
  let source=await response.text();
  for(const k of ['C','G','P','Ta','T0']){

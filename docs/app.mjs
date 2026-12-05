@@ -44,10 +44,11 @@ $('play').addEventListener('click',()=>{
 });
 $('cursor').addEventListener('input',()=>{elapsed=Number($('cursor').value);render();});
 $('reset').addEventListener('click',()=>{stop();invalidate();elapsed=0;Object.assign(p,defaults);for(const [k,,,,,unit] of specs){$('param-'+k).value=p[k];$('out-'+k).textContent=p[k]+' '+unit;}$('cursor').value=0;render();});
+$('compilerArchive').addEventListener('change',()=>{invalidate();$('engineStatus').textContent=$('compilerArchive').files.length?'Compiler ZIP selected · verified when run':'Analytical engine · select compiler ZIP';render();});
 $('compile').addEventListener('click',async()=>{
  stop();invalidate();const controller=new AbortController();pending=controller;
  $('compile').disabled=true;$('engineStatus').textContent='Compiling and simulating Modelica…';
- try{const result=await runCompiler(p,{signal:controller.signal});if(pending!==controller)return;
+ try{const result=await runCompiler(p,{signal:controller.signal,archive:$('compilerArchive').files[0]});if(pending!==controller)return;
  compiled=result.samples;$('engineTag').textContent='SYNTHETIC · MODELICA WASM';$('engineStatus').textContent='Modelica solver · '+result.version;render();
  }catch(e){if(pending===controller)$('engineStatus').textContent='Compiler unavailable: '+e.message+' · analytical engine active';}
  finally{if(pending===controller){pending=null;$('compile').disabled=false;}}
