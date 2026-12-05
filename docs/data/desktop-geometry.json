@@ -1,0 +1,272 @@
+{
+  "schema": "domitra.desktop.geometry.v1",
+  "units": "m",
+  "status": "illustrative-unmeasured",
+  "coordinateSystem": {
+    "x": "rear to front",
+    "y": "bottom to top",
+    "z": "motherboard toward side panel"
+  },
+  "case": {
+    "size": [
+      0.4,
+      0.42,
+      0.2
+    ],
+    "provenance": "assumed"
+  },
+  "components": [
+    {
+      "id": "board",
+      "label": "Motherboard",
+      "origin": [
+        0.025,
+        0.055,
+        0.018
+      ],
+      "size": [
+        0.305,
+        0.244,
+        0.012
+      ],
+      "thermalNode": "board",
+      "zone": "rear",
+      "provenance": "assumed",
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cpu",
+      "label": "CPU package",
+      "origin": [
+        0.135,
+        0.195,
+        0.03
+      ],
+      "size": [
+        0.045,
+        0.045,
+        0.008
+      ],
+      "thermalNode": "cpu",
+      "zone": "upper",
+      "provenance": "assumed",
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cooler",
+      "label": "CPU cooler",
+      "origin": [
+        0.1,
+        0.16,
+        0.038
+      ],
+      "size": [
+        0.115,
+        0.115,
+        0.135
+      ],
+      "thermalNode": "cpu",
+      "zone": "upper",
+      "provenance": "assumed",
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "ram",
+      "label": "DDR5 DIMM bank",
+      "origin": [
+        0.225,
+        0.16,
+        0.03
+      ],
+      "size": [
+        0.075,
+        0.125,
+        0.035
+      ],
+      "thermalNode": "ram",
+      "zone": "upper",
+      "provenance": "assumed",
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "gpu",
+      "label": "Graphics card",
+      "origin": [
+        0.045,
+        0.084,
+        0.055
+      ],
+      "size": [
+        0.29,
+        0.052,
+        0.12
+      ],
+      "thermalNode": "gpu",
+      "zone": "lower",
+      "provenance": "assumed",
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "ssd1",
+      "label": "NVMe SSD 1",
+      "origin": [
+        0.105,
+        0.145,
+        0.03
+      ],
+      "size": [
+        0.08,
+        0.022,
+        0.006
+      ],
+      "thermalNode": "ssd1",
+      "zone": "upper",
+      "provenance": "assumed",
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "ssd2",
+      "label": "NVMe SSD 2",
+      "origin": [
+        0.24,
+        0.138,
+        0.03
+      ],
+      "size": [
+        0.08,
+        0.022,
+        0.006
+      ],
+      "thermalNode": "ssd2",
+      "zone": "upper",
+      "provenance": "assumed",
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "psu",
+      "label": "Power supply",
+      "origin": [
+        0.035,
+        0.005,
+        0.015
+      ],
+      "size": [
+        0.15,
+        0.05,
+        0.15
+      ],
+      "thermalNode": "psu",
+      "zone": "lower",
+      "provenance": "assumed",
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "intake",
+      "label": "Front intake fan",
+      "origin": [
+        0.365,
+        0.085,
+        0.035
+      ],
+      "size": [
+        0.025,
+        0.12,
+        0.12
+      ],
+      "thermalNode": null,
+      "zone": "lower",
+      "provenance": "assumed",
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "exhaust",
+      "label": "Rear exhaust fan",
+      "origin": [
+        0.005,
+        0.22,
+        0.045
+      ],
+      "size": [
+        0.02,
+        0.12,
+        0.12
+      ],
+      "thermalNode": null,
+      "zone": "upper",
+      "provenance": "assumed",
+      "rotationDegrees": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "airflow": [
+    {
+      "from": "ambient",
+      "to": "lower",
+      "fan": "intake",
+      "direction": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "from": "lower",
+      "to": "upper",
+      "fan": null,
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "from": "upper",
+      "to": "ambient",
+      "fan": "exhaust",
+      "direction": [
+        -1,
+        0,
+        0
+      ]
+    }
+  ]
+}
