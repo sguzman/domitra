@@ -18,7 +18,7 @@ find "$work/source" -type f \( -iname "*license*" -o -iname "copying*" -o -iname
 find "$work/source/OMCompiler/Compiler/OpenModelica.rs" -name Cargo.lock -print
 # Fetch registry sources directly from all checked-in lockfiles; the upstream
 # workspace has generated targets absent until its bootstrap build.
-python3 scripts/collect-locked-crates.py "$work/source/OMCompiler/Compiler/OpenModelica.rs" "$work/source/domitra-locked-crates"
+python3 scripts/collect-locked-crates.py "$work/source/OMCompiler/Compiler" "$work/source/domitra-locked-crates"
 # Exact non-registry dependency identified in the upstream workspace lock.
 git clone --no-checkout https://github.com/sjoelund/libffi-rs.git "$work/source/domitra-locked-git/libffi-rs"
 git -C "$work/source/domitra-locked-git/libffi-rs" fetch origin 9f98f03d0ce7e50fa3d9723f664ea5ededd0c24e
@@ -38,5 +38,20 @@ git -C "$work/source" submodule status --recursive > "$dest/compiler/source-subm
 # Preserve exact source checkout including submodules, without git metadata.
 tar --exclude=.git -C "$work/source" -czf "$work/source.tar.gz" .
 mv "$work/source.tar.gz" "$dest/compiler/source.tar.gz"
-# This is a candidate package, not a declaration of complete corresponding source.
+cp "$work/source/OMCompiler/Compiler/OpenModelica.rs/wasm/README.md" "$dest/compiler/UPSTREAM-HOSTING.md"
+cp scripts/{prepare-hosted-compiler.sh,stage-compiler.sh,collect-locked-crates.py} "$dest/compiler/"
+cat > "$dest/compiler/README.txt" <<'EOF'
+OpenModelica browser compiler, unmodified upstream binary assets.
+Source revision: 7f5f8c9a3e31b4e2dc0e168e28acb5ae35b64e45
+OSMC usage mode: GNU AGPL version 3.
+Copyright Open Source Modelica Consortium and upstream contributors.
+License texts: licenses/; upstream source and dependency sources: source.tar.gz.
+Source checkout includes upstream build scripts and recursive submodules.
+Domitra packaging scripts are provided alongside this file.
+Original distribution: https://playground.openmodelica.org/OpenModelicaCompiler-web-1.28.zip
+Upstream hosting instructions: UPSTREAM-HOSTING.md
+No warranty. The upstream binary was not independently rebuilt by Domitra.
+EOF
+(cd "$dest/compiler"; sha256sum source.tar.gz omc/OpenModelicaCompiler_bg.wasm > SHA256SUMS)
 du -sh "$dest/compiler"
+test "$(du -sb "$dest" | cut -f1)" -lt 1000000000

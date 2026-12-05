@@ -18,5 +18,6 @@ jobs:
           node-version: '22'
       - run: |
           mkdir -p /tmp/domitra-hosted
-          DOMITRA_KEEP_ARCHIVE=1 bash scripts/stage-compiler.sh /tmp/domitra-hosted
           node experiments/browser-compiler/hosted-ui.mjs /tmp/domitra-hosted
+          DOMITRA_KEEP_ARCHIVE=1 bash scripts/stage-compiler.sh /tmp/domitra-hosted
+          DOMITRA_MANUAL_ARCHIVE=1 node experiments/browser-compiler/hosted-ui.mjs /tmp/domitra-hosted
