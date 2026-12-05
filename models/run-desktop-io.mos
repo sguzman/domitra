@@ -6,5 +6,5 @@ simulate(DesktopIO,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,
 getErrorString();
 simulate(DesktopIO,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",variableFilter=".*",fileNamePrefix="DesktopIOQueue",simflags="-emit_protected -override=queueDepth=1,requestBytes=4096");
 getErrorString();
-simulate(DesktopIO,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",variableFilter=".*",simflags="-emit_protected",fileNamePrefix="DesktopIOIdle",simflags="-emit_protected -override=hostToDeviceDemandGBs=0,deviceToHostDemandGBs=0,storageDemandMBs=0");
+simulate(DesktopIO,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",variableFilter=".*",fileNamePrefix="DesktopIOIdle",simflags="-emit_protected -override=hostToDeviceDemandGBs=0,deviceToHostDemandGBs=0,storageDemandMBs=0");
 getErrorString();
