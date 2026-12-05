@@ -26,6 +26,13 @@ export function caseEdges(g,yaw,pitch,zoom){
  const p=corners([0,0,0],g.case.size).map(v=>project(v,g.case.size,yaw,pitch,zoom));
  return p.flatMap((v,i)=>[1,2,4].filter(bit=>!(i&bit)).map(bit=>[v,p[i|bit]]));
 }
+// Conceptual directed air paths, not CFD streamlines. Speed is the solved
+// total mass flow; arrow locations follow the assumed geometry topology.
+export function airflowPaths(g,yaw,pitch,zoom=1){
+ const center=id=>{const c=g.components.find(c=>c.id===id);return c.origin.map((v,i)=>v+c.size[i]/2);};
+ const intake=center('intake'),exhaust=center('exhaust'),lower=[g.case.size[0]*.5,g.case.size[1]*.31,g.case.size[2]*.65],upper=[g.case.size[0]*.5,g.case.size[1]*.73,g.case.size[2]*.65];
+ return [[ [g.case.size[0]+.035,intake[1],intake[2]],intake,lower],[lower,upper],[upper,exhaust,[-.035,exhaust[1],exhaust[2]]]].map(path=>path.map(p=>project(p,g.case.size,yaw,pitch,zoom)));
+}
 async function mount(){
  const svg=document.querySelector('#desktopView');if(!svg)return;
  const status=document.querySelector('#geometryStatus'),select=document.querySelector('#desktopComponent');
@@ -45,9 +52,19 @@ async function mount(){
    svg.append(p);
   }
   for(const [a,b] of caseEdges(g,yaw,pitch,zoom))svg.append(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#82939d','stroke-opacity':.38,'stroke-width':1,'pointer-events':'none'}));
+  if(sample&&document.querySelector('#desktopAirflow').checked){
+   const flow=sample.flow;
+   if(Number.isFinite(flow)&&flow>1e-9){
+    const defs=el('defs',{}),marker=el('marker',{id:'desktopFlowArrow',markerWidth:7,markerHeight:7,refX:6,refY:3,orient:'auto'});
+    marker.append(el('path',{d:'M0 0 L6 3 L0 6 Z',fill:'#8ee7ed'}));defs.append(marker);svg.append(defs);
+    for(const path of airflowPaths(g,yaw,pitch,zoom))svg.append(el('polyline',{points:path.map(p=>p.slice(0,2).join(',')).join(' '),fill:'none',stroke:'#8ee7ed','stroke-width':Math.min(5,1.5+flow*80),'stroke-dasharray':'7 4','marker-end':'url(#desktopFlowArrow)','pointer-events':'none','data-airflow':'true'}));
+   }
+  }
+  document.querySelector('#desktopFlowStatus').textContent=sample?'Solved mass flow: '+(sample.flow*1000).toFixed(2)+' g/s · '+Math.round(sample.fanRPM)+' RPM · conceptual paths':'Airflow appears after simulation';
   const c=g.components.find(c=>c.id===selected);
   status.textContent=c.label+' · '+c.size.map(v=>Math.round(v*1000)).join(' × ')+' mm · '+c.zone+' zone · assumed dimensions'+(Number.isFinite(sample?.temperatures[c.thermalNode])?' · '+sample.temperatures[c.thermalNode].toFixed(1)+' °C':'');
  }
+ document.querySelector('#desktopAirflow').addEventListener('change',render);
  window.addEventListener('desktop-sample',e=>{sample=e.detail;render();});
  select.addEventListener('change',()=>{selected=select.value;render();});
  svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,id:e.target.getAttribute('data-component')};svg.setPointerCapture(e.pointerId);});
