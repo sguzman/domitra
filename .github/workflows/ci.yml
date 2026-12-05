@@ -21,3 +21,4 @@ jobs:
 
       - run: bash scripts/check-desktop-compute.sh
       - run: bash scripts/check-desktop-io.sh
+      - run: bash scripts/check-desktop-cache.sh

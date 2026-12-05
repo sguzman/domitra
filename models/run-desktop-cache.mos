@@ -1,0 +1,10 @@
+loadFile("DesktopCache.mo");
+getErrorString();
+simulate(DesktopCache,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv");
+getErrorString();
+simulate(DesktopCache,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopCacheCold",simflags="-override=l1Hit=0,l2Hit=0,l3Hit=0");
+getErrorString();
+simulate(DesktopCache,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopCacheResident",simflags="-override=l1Hit=1,l2GBs=0,l3GBs=0,dramGBs=0");
+getErrorString();
+simulate(DesktopCache,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopCacheL2",simflags="-override=l2GBs=10");
+getErrorString();
