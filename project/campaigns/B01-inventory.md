@@ -23,3 +23,5 @@ Local collector should emit an explicitly allowlisted schema. First capture comp
 No hardware settings changes. No benchmark execution yet. Future workload protocol should distinguish idle, CPU compute, CPU memory, GPU compute, GPU memory, transfer and storage scenarios; record baseline/steady state/transient periods and environmental uncertainty. Wall-power validation requires an appropriate external meter if available; never claim software estimates are wall measurements.
 
 Next: implement allowlisted collector and manufacturer specification ledger; identify absent fields and batch owner intake after those checks. No owner action required until requested.
+
+Initial collector implemented in tools/inventory: dependency-free Rust, numeric allowlist, optional NVIDIA queries, CPU frequency policies, OS usable memory, NVMe namespace capacities, and sensor availability. Unit and fixture privacy tests plus CI JSON schema smoke check added. Actual owner capture is not yet requested or performed. DRAM operating configuration, CPU power, negotiated PCIe links, cooler/case/PSU and manufacturer specification ledger remain outstanding.

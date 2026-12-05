@@ -1,0 +1,18 @@
+name: Desktop inventory checks
+on:
+  push:
+    paths: ['tools/inventory/**','.github/workflows/inventory.yml','flake.nix']
+  pull_request:
+    paths: ['tools/inventory/**','.github/workflows/inventory.yml','flake.nix']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked --offline --manifest-path tools/inventory/Cargo.toml
+      - run: |
+          cargo run --quiet --locked --offline --manifest-path tools/inventory/Cargo.toml > /tmp/inventory.json
+          python3 -c 'import json; d=json.load(open("/tmp/inventory.json")); assert d["schema"]=="domitra.inventory.v1"; assert set(d)=={"schema","logical_cpus","usable_memory_kib","cpu_frequency_policies","nvme_namespaces","sensor_channels","nvidia_gpus"}'

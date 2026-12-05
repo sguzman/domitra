@@ -6,7 +6,7 @@
     forAll = nixpkgs.lib.genAttrs systems;
   in {
     devShells = forAll (system: let pkgs = import nixpkgs { inherit system; }; in {
-      default = pkgs.mkShell { packages = [ pkgs.nodejs pkgs.git pkgs.bash ]; };
+      default = pkgs.mkShell { packages = [ pkgs.nodejs pkgs.git pkgs.bash pkgs.rustc pkgs.cargo ]; };
     });
   };
 }
