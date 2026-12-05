@@ -39,18 +39,11 @@ jobs:
         with:
           path: _site/compiler
           key: domitra-compiler-7f5f8c9-recovery-v1
-      - name: Recover previously validated compiler distribution
+      - name: Recover pinned compiler release
         if: steps.compiler-cache.outputs.cache-hit != 'true'
-        uses: actions/download-artifact@v4
-        with:
-          name: github-pages
-          run-id: 47552116742
-          github-token: ${{ github.token }}
-          path: /tmp/domitra-validated
-      - name: Stage recovered compiler and verify integrity
-        if: steps.compiler-cache.outputs.cache-hit != 'true'
-        run: |
-          bash scripts/recover-hosted-compiler.sh /tmp/domitra-validated/artifact.tar _site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/restore-compiler-release.sh _site
       - name: Preserve compiler distribution for subsequent builds
         if: steps.compiler-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4

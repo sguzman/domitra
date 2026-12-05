@@ -1,0 +1,17 @@
+name: Verify persistent compiler recovery
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/restore-compiler-release.sh','.github/workflows/verify-compiler-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/restore-compiler-release.sh /tmp/domitra-recovery
