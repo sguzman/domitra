@@ -21,10 +21,10 @@ model DesktopIO "Illustrative independent PCIe and NVMe service ceilings"
   Real pcieOneWayGBs;
   Real hostToDeviceGBs;
   Real deviceToHostGBs;
-  Real storageLinkMBs;
-  Real storageMediaMBs;
-  Real storageConcurrencyMBs;
-  Real storageCeilingMBs;
+  output Real storageLinkMBs;
+  output Real storageMediaMBs;
+  output Real storageConcurrencyMBs;
+  output Real storageCeilingMBs;
   Real storageAchievedMBs;
   Real storageIOPS;
   Real hostToDeviceGB(start=0,fixed=true);
@@ -45,7 +45,7 @@ equation
   storageCeilingMBs=min(storageLinkMBs,min(storageMediaMBs,storageConcurrencyMBs));
   storageAchievedMBs=active*min(storageDemandMBs,storageCeilingMBs);
   storageIOPS=storageAchievedMBs*1e6/requestBytes;
-  storageBottleneck=if active==0 or storageDemandMBs==0 then 0 else if storageDemandMBs<=storageCeilingMBs then 1 else if storageLinkMBs<=min(storageMediaMBs,storageConcurrencyMBs) then 2 else if storageMediaMBs<=storageConcurrencyMBs then 3 else 4;
+  storageBottleneck=if active<0.5 or storageDemandMBs<=0 then 0 else if storageDemandMBs<=storageCeilingMBs then 1 else if storageLinkMBs<=min(storageMediaMBs,storageConcurrencyMBs) then 2 else if storageMediaMBs<=storageConcurrencyMBs then 3 else 4;
   der(hostToDeviceGB)=hostToDeviceGBs;
   der(deviceToHostGB)=deviceToHostGBs;
   der(storageMB)=storageAchievedMBs;

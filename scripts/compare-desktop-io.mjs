@@ -2,6 +2,8 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const [head,...rows]=readFileSync(process.argv[2],'utf8').trim().split(/\r?\n/);
 const keys=head.split(',').map(s=>s.replaceAll('"','').trim());
+const required=['time','active','pcieOneWayGBs','storageLinkMBs','storageMediaMBs','storageConcurrencyMBs','hostToDeviceGBs','deviceToHostGBs','storageCeilingMBs','storageAchievedMBs','storageIOPS','storageBottleneck','hostToDeviceGB','deviceToHostGB','storageMB'];
+assert(required.every(k=>keys.includes(k)),JSON.stringify({missing:required.filter(k=>!keys.includes(k)),keys}));
 const data=rows.map(line=>Object.fromEntries(line.split(',').map((v,i)=>[keys[i],Number(v)])));
 const near=(a,b,tol=1e-5)=>assert(Number.isFinite(a)&&Math.abs(a-b)<=tol,JSON.stringify({actual:a,expected:b,tol}));
 const scenario=process.argv[3];
