@@ -40,3 +40,7 @@ status
 stop
 success
 *.
+
+# Locally staged third-party compiler assets (not for publication)
+/docs/compiler/
+/docs/models/

@@ -1,0 +1,27 @@
+name: Browser runtime integration
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**','scripts/stage-compiler.sh','experiments/browser-compiler/**','.github/workflows/runtime.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          mkdir -p /tmp/domitra-runtime
+          cp -a docs/. /tmp/domitra-runtime/
+          bash scripts/stage-compiler.sh /tmp/domitra-runtime
+          cp experiments/browser-compiler/integration.html /tmp/domitra-runtime/probe.html
+          node experiments/browser-compiler/chrome-probe.mjs /tmp/domitra-runtime
+      - name: Inspect upstream cross-origin headers
+        run: |
+          curl -sSI -H 'Origin: https://sguzman.github.io' https://playground.openmodelica.org/1.28/omc/OpenModelicaCompiler.js
+          curl -sSI -H 'Origin: https://sguzman.github.io' https://playground.openmodelica.org/1.28/omc/OpenModelicaCompiler_bg.wasm

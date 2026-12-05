@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import {runCompiler} from './compiler-client.mjs';
+import {defaults,temperature} from './thermal.mjs';
+try{let max=0;for(const p of [defaults,{C:10000,G:8,P:200,Ta:30,T0:55}]){
+ const result=await runCompiler(p);
+ if(result.samples.length!==61)throw Error('Wrong sample count');
+ for(const [t,v] of result.samples){const error=Math.abs(v-temperature(t,p));if(!Number.isFinite(error)||error>=0.001)throw Error('Parity '+error);max=Math.max(max,error);}
+ }window.probeResult={ok:true,isolated:crossOriginIsolated,max};
+}catch(e){window.probeResult={ok:false,error:String(e)};}
+</script>
