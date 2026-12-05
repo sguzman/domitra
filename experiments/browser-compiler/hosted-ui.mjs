@@ -35,4 +35,18 @@ try{
  for(let i=0;i<180;i++){const response=await send('Runtime.evaluate',{expression:`(()=>{const status=document.querySelector('#engineStatus')?.textContent||'';if(status.includes('unavailable'))return {ok:false,error:status};if(!status.startsWith('Modelica solver'))return null;const value=parseFloat(document.querySelector('#final').textContent);return {ok:Math.abs(value-64.3)<0.11,isolated:crossOriginIsolated,status,value,fileInputs:document.querySelectorAll('input[type=file]').length,stages:window.compilerStages,tag:document.querySelector('#engineTag').textContent}})()`,returnByValue:true});result=response.result.value;if(result)break;await sleep(1000);}
  if(!result)throw Error('Browser compiler did not return within 180 seconds');
  console.log(JSON.stringify(result,null,2));if(!result.ok||result.isolated!==false||result.fileInputs!==0||!result.stages.some(s=>s.includes('Loading compiler'))||!result.stages.some(s=>s.includes('Initializing Modelica')))throw Error('Browser feasibility check failed');
+
+ if(process.env.DOMITRA_DESKTOP==='1'){
+  let ready=false;
+  for(let i=0;i<40;i++){ready=await evaluate("!!document.querySelector('#desktop-param-cpuLimit') && document.querySelectorAll('#desktopView polygon').length>0");if(ready)break;await sleep(500);}
+  if(!ready)throw Error('Desktop controls or geometry not initialized');
+  await evaluate("document.querySelector('#desktopRun').click(); true");
+  let desktop;
+  for(let i=0;i<240;i++){
+   desktop=await evaluate(`(()=>{const status=document.querySelector('#desktopStatus').textContent;if(status.startsWith('Simulation failed'))return {ok:false,status};if(!status.startsWith('Modelica solver complete'))return null;const t=document.querySelector('#desktopTime');t.value=30;t.dispatchEvent(new Event('input',{bubbles:true}));const metrics=Object.fromEntries([...document.querySelectorAll('#desktopMetrics .panel')].map(e=>[e.querySelector('span').textContent,e.querySelector('strong').textContent]));return {ok:true,status,metrics,time:document.querySelector('#desktopTimeLabel').textContent,plot:document.querySelectorAll('#desktopPlot path').length,geometry:document.querySelector('#geometryStatus').textContent,colored:[...document.querySelectorAll('#desktopView polygon')].some(e=>e.getAttribute('fill').startsWith('hsl('))}})()`);
+   if(desktop)break;await sleep(1000);
+  }
+  console.log(JSON.stringify({desktop},null,2));
+  if(!desktop?.ok||Math.abs(parseFloat(desktop.metrics['CPU throughput'])-345.6)>.2||Math.abs(parseFloat(desktop.metrics['GPU throughput'])-2328.4)>1||desktop.time!=='300 s / 900 s'||!desktop.colored||desktop.plot<5||!desktop.geometry.includes('°C'))throw Error('Desktop browser solver/visualization check failed');
+ }
 }finally{ws?.close();proc.kill();await new Promise(r=>server.close(r));await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(()=>{});}

@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: |
+      - env:
+          DOMITRA_DESKTOP: '1'
+        run: |
           mkdir -p /tmp/domitra-hosted
           node experiments/browser-compiler/hosted-ui.mjs /tmp/domitra-hosted
