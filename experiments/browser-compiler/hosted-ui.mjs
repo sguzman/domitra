@@ -6,15 +6,16 @@ import {resolve,extname,join,sep} from 'node:path';
 import {tmpdir} from 'node:os';
 import {setTimeout as sleep} from 'node:timers/promises';
 const root=resolve(process.argv[2]),chrome=process.env.CHROME||'google-chrome';
-const mime={'.wasm':'application/wasm','.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.mo':'text/plain','.json':'application/json'};
+const mime={'.wasm':'application/wasm','.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.mo':'text/plain','.json':'application/json','.css':'text/css'};
 const server=createServer(async(req,res)=>{try{
- const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+ const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+ const path=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
  if(!path.startsWith(root+sep)||!(await stat(path)).isFile())throw Error('not a file');
  res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream'});createReadStream(path).pipe(res);
 }catch{res.writeHead(404).end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const profile=await mkdtemp(join(tmpdir(),'domitra-chrome-'));
-const url=process.env.DOMITRA_URL||'https://sguzman.github.io/domitra/';
+const url=process.env.DOMITRA_LOCAL==='1'?'http://127.0.0.1:'+server.address().port+'/':process.env.DOMITRA_URL||'https://sguzman.github.io/domitra/';
 const proc=spawn(chrome,['--headless','--disable-gpu','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+profile,url],{stdio:['ignore','ignore','inherit']});
 let ws;let failed=false;proc.on('error',e=>{failed=true;console.error(e);});
 try{

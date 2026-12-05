@@ -1,0 +1,58 @@
+name: Desktop browser integration
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**','models/DesktopCoupled.mo','experiments/browser-compiler/hosted-ui.mjs','.github/workflows/desktop-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          mkdir -p _site
+          cp -a docs/. _site/
+          cp -a models _site/models
+      - name: Restore validated compiler cache
+        id: compiler-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: _site/compiler
+          key: domitra-compiler-7f5f8c9-recovery-v1
+      - name: Recover previously validated compiler distribution
+        if: steps.compiler-cache.outputs.cache-hit != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          run-id: 47552116742
+          github-token: ${{ github.token }}
+          path: /tmp/domitra-validated
+      - name: Stage recovered compiler and verify integrity
+        if: steps.compiler-cache.outputs.cache-hit != 'true'
+        run: |
+          bash scripts/recover-hosted-compiler.sh /tmp/domitra-validated/artifact.tar _site
+      - name: Preserve compiler distribution for subsequent builds
+        if: steps.compiler-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: _site/compiler
+          key: domitra-compiler-7f5f8c9-recovery-v1
+      - name: Check compiler distribution
+        run: |
+          cd _site/compiler
+          sha256sum -c SHA256SUMS
+          grep -F 'Source revision: 7f5f8c9a3e31b4e2dc0e168e28acb5ae35b64e45' README.txt
+          test -s omc/OpenModelicaCompiler.js
+          test -d wasm-blobs
+          test -s licenses/AGPL-3.0.txt
+      - env:
+          DOMITRA_DESKTOP: '1'
+          DOMITRA_LOCAL: '1'
+        run: node experiments/browser-compiler/hosted-ui.mjs _site
