@@ -50,3 +50,7 @@ Outputs: compute throughput, memory/interconnect/storage utilization, limiting r
 - Rust/Nix for local telemetry utility; static JS/SVG or lightweight native WebGL for visuals, no npm. Use existing hosted compiler rather than replacing it.
 - No new giant dependencies or published raw datasets. Geometry and calibration summaries should be compact.
 - Batch owner questions after initial inventory and software model development; request missing physical dimensions only when necessary.
+
+## Current acceptance snapshot — 2026-12-05
+
+B/C/F/G native numerical gates passed; I automated hosted and independent browser gates passed including temperature and directional airflow overlays; persistent compiler recovery verified. A inventory utility tested but no actual capture; D assumed geometry, not measured; H calibration protocol prepared but no measurements or fits. Human visual QA pending. E parked. Additional controls/outputs not yet present in current browser interface include adjustable workload duration, active core count, VRAM transfer rate, PCIe generation, PSU efficiency and explicit limiting-resource/efficiency metrics; do not claim full original acceptance. Review visual QA before refining these remaining approved controls. No shared PCIe contention or measured accuracy claims.

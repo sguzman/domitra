@@ -24,3 +24,7 @@ For each channel report provenance, sample count, units, fit/holdout MAE, RMSE, 
 - Inventory distinguishes measured, reported, assumed and unknown.
 - If approved measurements are available, report fitting and independent holdout results; otherwise explicitly mark calibration incomplete.
 - Public model remains labeled uncalibrated until evidence supports stronger claims.
+
+## Current QA handoff (2026-12-05)
+
+Automated native, direct runtime, independent browser, persistent compiler recovery and hosted browser gates all passed on 5295ff8. Public experiment: https://sguzman.github.io/domitra/. Begin with visual review only: default run, scrub 300 s, orbit, select component, toggle airflow, compare lower CPU cap. Report whether interaction and presentation work. Hardware measurement participation is optional pending explicit approval; no commands or uploads required for visual QA. Calibration remains incomplete.
