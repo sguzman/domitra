@@ -1,0 +1,12 @@
+[
+  {
+    "id": "thermal-mass",
+    "title": "Lumped thermal mass",
+    "domain": "Thermal",
+    "status": "synthetic",
+    "source": "models/ThermalMass.mo",
+    "adapter": "analytic",
+    "description": "A generic heated object exchanging heat with its surroundings.",
+    "provenance": "Illustrative parameters only; no actual equipment or measurements."
+  }
+]

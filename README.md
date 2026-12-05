@@ -1,2 +1,35 @@
-# domitra
-modelica based modeling
+# Domitra
+
+An open-source laboratory for modeling, simulating and experimentally validating real-world physical systems.
+
+[Explore the laboratory](https://sguzman.github.io/domitra/)
+
+Domitra focuses on equipment that can be observed or measured in the real world, not abstract demonstrations for their own sake. The initial thermal demo is deliberately synthetic; it establishes the workflow and is not a model of a specific household.
+
+## Architecture
+- Modelica: canonical physical equations and reusable components.
+- OpenModelica: native simulation and reference results.
+- Static HTML/CSS/JavaScript and SVG: accessible interactive presentation, no npm or backend.
+- FMI/WebAssembly: planned portable live simulation adapter; not yet integrated.
+- Nix: development shell; GitHub Actions: automated validation.
+
+## Quick start
+```sh
+nix develop
+node --test tests/*.test.mjs
+node scripts/serve.mjs
+```
+Open http://localhost:8080/ . To validate the Modelica reference against the web demonstration, run `bash scripts/check-model.sh` with Docker available, or `DOMITRA_NATIVE=1 bash scripts/check-model.sh` with omc installed.
+
+## Project structure
+- `models/`: canonical Modelica sources
+- `docs/`: static website and browser runtime
+- `tests/`: numerical and catalog checks
+- `scripts/`: local validation and serving
+- `project/`: architecture, intake, privacy and handoff
+
+GitHub Pages: use **Deploy from a branch**, main, /docs (main/root also redirects to docs). No custom deployment workflow is required in branch mode.
+
+Never commit raw household photos, addresses, serial numbers, network identifiers, occupancy logs or identifiable layouts. See [privacy policy](project/PRIVACY.md).
+
+[Current state](project/STATE.md) · [Model intake](project/INTAKE.md) · [Architecture](project/ARCHITECTURE.md)

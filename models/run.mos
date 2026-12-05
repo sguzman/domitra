@@ -1,0 +1,4 @@
+loadFile("ThermalMass.mo");
+getErrorString();
+simulate(ThermalMass, startTime=0, stopTime=3600, numberOfIntervals=60, tolerance=1e-8, outputFormat="csv");
+getErrorString();
