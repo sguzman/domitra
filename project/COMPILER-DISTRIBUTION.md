@@ -1,0 +1,22 @@
+# Compiler delivery gate
+
+The public site has verified actual Modelica execution with a user-supplied upstream ZIP. Run 47476864189 returned solver version v1.28.0-dev.beta.1.1+g7f5f8c9a3e.rust, 64.3 °C at 200 W, and MODELICA WASM tag. No third-party compiler binaries are currently published by Domitra.
+
+Automatic delivery is still required. Two routes:
+1. Upstream enables CORS for the exact versioned compiler archive/assets. Domitra fetches directly and checks the tested digest. No binary mirror required.
+2. Redistribute a compliant compiler bundle with exact corresponding source, build scripts, dependency notices, AGPLv3 text, OSMC license and usage-mode declaration. Keep Domitra's existing license unchanged pending combined-work review.
+
+Upstream primary license: https://github.com/OpenModelica/OpenModelica/blob/7f5f8c9a3e31b4e2dc0e168e28acb5ae35b64e45/OSMC-License.txt
+Exact source: https://github.com/OpenModelica/OpenModelica/tree/7f5f8c9a3e31b4e2dc0e168e28acb5ae35b64e45
+Root submodule pins:
+- OMCompiler/3rdParty: 9f2ffadc22c8420315b65ce28a66b0114d7797d4
+- OMCompiler/Compiler/boot/bomc: d9c3f36de77dc016f433875ef5614efbe765cc83
+- OMCompiler/Examples/ModelicaTutorial: 467375b877e5de1124e4a7ab01226232f71bedb8
+- OMEdit/OMEditLIB/Resources/crml-diagram: c37665ed5f58a03020e3106808df0d52585cb03b
+- OMOptim: 870519717fec6307848364927f818553f375f452
+- OMSens_Qt: e00083b98e6f40e5d1ef16356ca93117766c0830
+- OMSimulator: ffbfb82d90b055938d53a57285786d02f5d287ea
+
+These are source provenance, not proof of complete corresponding source. Nested dependencies, exact build configuration and bundled runtime notices still need verification. Do not publish binary mirror solely on the basis of this list.
+
+Next: test actual GET CORS for archive and compiler assets; if absent, request upstream support or complete redistribution audit. No external contact has been sent.
