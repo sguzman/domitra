@@ -13,11 +13,11 @@ export function componentTemperatures(r){
 }
 function mount(){
  if(!$('desktopRun'))return;
- const p={...desktopDefaults},inputs=new Map();let rows=null,comparison=null,pending=null,timer=null;
+ const p={...desktopDefaults},inputs=new Map();let rows=null,comparison=null,pending=null,timer=null,revision=0;
  const groups=[['Power and clocks',0,5],['Workload and memory',5,12],['Interconnect and storage',12,17],['Cooling and environment',17,20]];
  const status=t=>$('desktopStatus').textContent=t;
  const stop=()=>{clearInterval(timer);timer=null;$('desktopPlay').textContent='Play';};
- function clear(){stop();pending?.abort();pending=null;rows=null;$('desktopRun').disabled=false;$('desktopCancel').disabled=true;$('desktopProgress').hidden=true;$('desktopPlay').disabled=true;$('desktopTime').disabled=true;$('desktopCompare').disabled=true;$('desktopMetrics').replaceChildren();$('desktopPlot').replaceChildren();window.dispatchEvent(new CustomEvent('desktop-sample',{detail:null}));status('Parameters changed · run Modelica to update results');}
+ function clear(force=false){revision++;if(pending&&!force)return;stop();pending?.abort();pending=null;rows=null;$('desktopRun').disabled=false;$('desktopCancel').disabled=true;$('desktopProgress').hidden=true;$('desktopPlay').disabled=true;$('desktopTime').disabled=true;$('desktopCompare').disabled=true;$('desktopMetrics').replaceChildren();$('desktopPlot').replaceChildren();window.dispatchEvent(new CustomEvent('desktop-sample',{detail:null}));status('Parameters changed · run Modelica to update results');}
  for(const [title,start,end] of groups){
   const box=document.createElement('details');box.open=start===0;const summary=document.createElement('summary');summary.textContent=title;box.append(summary);
   for(const [k,name,min,max,step,unit] of desktopSpecs.slice(start,end)){
@@ -30,7 +30,7 @@ function mount(){
  }
  $('desktopCache').addEventListener('change',e=>{p.useCache=e.target.checked;clear();});
  $('desktopDefaults').addEventListener('click',()=>{Object.assign(p,desktopDefaults);for(const [k,{input,out,unit}] of inputs){input.value=p[k];out.textContent=p[k]+' '+unit;}$('desktopCache').checked=p.useCache;clear();});
- $('desktopCancel').addEventListener('click',()=>{clear();status('Cancelled');});
+ $('desktopCancel').addEventListener('click',()=>{clear(true);status('Cancelled');});
  const charts={temperature:[['temperature[1]','CPU','#e6a65c'],['temperature[2]','GPU','#77cbbb'],['upper','Upper air','#c1a4e6']],power:[['acW','Wall','#e6a65c'],['cpuPackageW','CPU','#77cbbb'],['gpuBoardW','GPU','#c1a4e6']],compute:[['cpuGops','CPU','#e6a65c'],['gpuGops','GPU','#77cbbb']],io:[['cpuDramGBs','DRAM','#e6a65c'],['gpuHostGBs','PCIe','#77cbbb'],['storageMBs','SSD (GB/s)','#c1a4e6']]};
  function draw(){
   if(!rows)return;const i=Number($('desktopTime').value),r=rows[i],temps=componentTemperatures(r);
@@ -53,8 +53,11 @@ function mount(){
  $('desktopRun').addEventListener('click',async()=>{
   clear();const controller=new AbortController();pending=controller;$('desktopRun').disabled=true;$('desktopCancel').disabled=false;$('desktopProgress').hidden=false;status('Loading Modelica compiler…');
   try{
-   const result=await runCompiler(p,{model:'DesktopCoupled',signal:controller.signal,onProgress:({stage,loaded,total})=>{if(pending!==controller)return;const bar=$('desktopProgress');bar.removeAttribute('value');if(stage==='download'&&total>0&&loaded<=total){bar.max=total;bar.value=loaded;}status(stage==='download'?'Loading compiler · '+(loaded/1048576).toFixed(1)+' MiB received':({initialize:'Initializing compiler',model:'Loading desktop model',simulate:'Solving coupled Modelica equations',results:'Reading solver results'}[stage]||stage));}});
-   if(pending!==controller)return;rows=decodeDesktop(result);$('desktopTime').value=0;for(const k of ['desktopTime','desktopPlay','desktopCompare'])$(k).disabled=false;status('Modelica solver complete · '+result.version);draw();
+   let result,started;do{started=revision;result=await runCompiler(p,{model:'DesktopCoupled',signal:controller.signal,onProgress:({stage,loaded,total})=>{if(pending!==controller)return;const bar=$('desktopProgress');bar.removeAttribute('value');if(stage==='download'&&total>0&&loaded<=total){bar.max=total;bar.value=loaded;}status(stage==='download'?'Loading compiler · '+(loaded/1048576).toFixed(1)+' MiB received':({initialize:'Initializing compiler',model:'Loading desktop model',simulate:'Solving coupled Modelica equations',results:'Reading solver results'}[stage]||stage));}});
+   if(pending!==controller)return;
+   if(started!==revision)status('Applying updated parameters · compiler already loaded');
+   }while(started!==revision);
+   rows=decodeDesktop(result);$('desktopTime').value=0;for(const k of ['desktopTime','desktopPlay','desktopCompare'])$(k).disabled=false;status('Modelica solver complete · '+result.version);draw();
   }catch(e){if(pending===controller)status('Simulation failed: '+e.message);}
   finally{if(pending===controller){pending=null;$('desktopRun').disabled=false;$('desktopCancel').disabled=true;$('desktopProgress').hidden=true;}}
  });

@@ -1,8 +1,8 @@
 import {defaults,temperature,trace} from './thermal.mjs';
 import {runCompiler} from './compiler-client.mjs';
 const p={...defaults};
-let compiled=null, pending=null;
-function invalidate(){pending?.abort();pending=null;compiled=null;$('engineStatus').textContent='Analytical engine · parameters changed';$('engineTag').textContent='SYNTHETIC · ANALYTIC';$('compile').disabled=false;$('compilerActivity').hidden=true;}
+let compiled=null, pending=null, revision=0;
+function invalidate(force=false){revision++;compiled=null;$('engineTag').textContent='SYNTHETIC · ANALYTIC';if(pending&&!force)return;pending?.abort();pending=null;compiled=null;$('engineStatus').textContent='Analytical engine · parameters changed';$('engineTag').textContent='SYNTHETIC · ANALYTIC';$('compile').disabled=false;$('compilerActivity').hidden=true;}
 
 const $=id=>document.getElementById(id);
 const specs=[['C','Thermal capacitance',1000,20000,500,'J/K'],['G','Thermal conductance',1,20,0.5,'W/K'],['P','Heat input',0,300,10,'W'],['Ta','Ambient temperature',0,45,1,'°C'],['T0','Initial temperature',0,100,1,'°C']];
@@ -44,7 +44,7 @@ $('play').addEventListener('click',()=>{
 });
 $('cursor').addEventListener('input',()=>{elapsed=Number($('cursor').value);render();});
 $('reset').addEventListener('click',()=>{stop();invalidate();elapsed=0;Object.assign(p,defaults);for(const [k,,,,,unit] of specs){$('param-'+k).value=p[k];$('out-'+k).textContent=p[k]+' '+unit;}$('cursor').value=0;render();});
-$('cancelCompiler').addEventListener('click',()=>{invalidate();$('engineStatus').textContent='Cancelled · analytical engine active';render();});
+$('cancelCompiler').addEventListener('click',()=>{invalidate(true);$('engineStatus').textContent='Cancelled · analytical engine active';render();});
 function showCompilerProgress({stage,loaded,total}){
  const bar=$('compilerProgress');bar.removeAttribute('value');
  const messages={initialize:'Initializing Modelica compiler…',model:'Loading model…',simulate:'Compiling and solving model…',results:'Reading simulation results…'};
@@ -57,7 +57,7 @@ function showCompilerProgress({stage,loaded,total}){
 $('compile').addEventListener('click',async()=>{
  stop();invalidate();const controller=new AbortController();pending=controller;
  $('compile').disabled=true;$('compilerActivity').hidden=false;showCompilerProgress({stage:'download',loaded:0,total:0});
- try{const result=await runCompiler(p,{signal:controller.signal,onProgress:progress=>{if(pending===controller)showCompilerProgress(progress);}});if(pending!==controller)return;
+ try{let result,started;do{started=revision;result=await runCompiler(p,{signal:controller.signal,onProgress:progress=>{if(pending===controller)showCompilerProgress(progress);}});if(pending!==controller)return;if(started!==revision)$('engineStatus').textContent='Applying updated parameters · compiler already loaded';}while(started!==revision);
  compiled=result.samples;$('engineTag').textContent='SYNTHETIC · MODELICA WASM';$('engineStatus').textContent='Modelica solver · simulation complete · '+result.version;render();
  }catch(e){if(pending===controller)$('engineStatus').textContent='Compiler unavailable: '+e.message+' · analytical engine active';}
  finally{if(pending===controller){pending=null;$('compile').disabled=false;$('compilerActivity').hidden=true;}}
