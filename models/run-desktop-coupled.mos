@@ -1,0 +1,8 @@
+loadFile("DesktopCoupled.mo");
+getErrorString();
+simulate(DesktopCoupled,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv");
+getErrorString();
+simulate(DesktopCoupled,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopCoupledLowPower",simflags="-override=cpuLimit=45,gpuLimit=25");
+getErrorString();
+simulate(DesktopCoupled,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopCoupledThrottle",simflags="-override=cpuThrottleStartK=303.15,cpuThrottleEndK=323.15");
+getErrorString();

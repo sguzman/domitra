@@ -23,3 +23,4 @@ jobs:
       - run: bash scripts/check-desktop-io.sh
       - run: bash scripts/check-desktop-cache.sh
       - run: bash scripts/check-desktop-thermal.sh
+      - run: bash scripts/check-desktop-coupled.sh
