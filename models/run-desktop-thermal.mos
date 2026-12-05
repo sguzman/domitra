@@ -1,0 +1,8 @@
+loadFile("DesktopThermal.mo");
+getErrorString();
+simulate(DesktopThermal,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv");
+getErrorString();
+simulate(DesktopThermal,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopThermalPassive",simflags="-override=airflow=0");
+getErrorString();
+simulate(DesktopThermal,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopThermalIdle",simflags="-override=cpuW=0,gpuW=0,ramW=0,boardW=0,ssd1W=0,ssd2W=0,psuW=0,fanW=0");
+getErrorString();

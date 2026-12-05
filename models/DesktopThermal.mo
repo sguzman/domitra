@@ -1,0 +1,54 @@
+model DesktopThermal "Uncalibrated two-zone desktop thermal network"
+  parameter Real ambient(unit="K")=298.15;
+  parameter Real initial(unit="K")=298.15;
+  parameter Real cpuW(unit="W",min=0)=120;
+  parameter Real gpuW(unit="W",min=0)=55;
+  parameter Real ramW(unit="W",min=0)=12;
+  parameter Real boardW(unit="W",min=0)=33;
+  parameter Real ssd1W(unit="W",min=0)=2;
+  parameter Real ssd2W(unit="W",min=0)=2;
+  parameter Real psuW(unit="W",min=0)=30;
+  parameter Real fanW(unit="W",min=0)=5;
+  parameter Real airflow(unit="kg/s",min=0)=0.025;
+  parameter Real airCp(unit="J/(kg.K)",min=1)=1005;
+  parameter Real upperLeak(unit="W/K",min=0)=2;
+  parameter Real lowerLeak(unit="W/K",min=0)=2;
+  parameter Real mixing(unit="W/K",min=0)=1;
+  parameter Real workloadStart(unit="s")=60;
+  parameter Real workloadEnd(unit="s")=660;
+  parameter Real capacity[7](each unit="J/K",each min=1)={100,250,45,400,30,30,300};
+  parameter Real conductance[7](each unit="W/K",each min=0)={4,5,1,3,0.5,0.5,4};
+  parameter Real airCapacity(unit="J/K",min=1)=80;
+  Real active;
+  output Real temperature[7](each unit="K",each start=initial,each fixed=true);
+  output Real lower(unit="K",start=initial,fixed=true);
+  output Real upper(unit="K",start=initial,fixed=true);
+  output Real heatIn(unit="W");
+  output Real heatOut(unit="W");
+  output Real stored(unit="J");
+  output Real inputEnergy(unit="J",start=0,fixed=true);
+  output Real outputEnergy(unit="J",start=0,fixed=true);
+protected
+  Real power[7];
+  Real exchange[7];
+  Real transport;
+equation
+  assert(workloadEnd>=workloadStart,"Invalid workload");
+  assert(airflow>=0 and airCp>0 and mixing>=0 and upperLeak>=0 and lowerLeak>=0,"Invalid thermal transport");
+  assert(min(capacity)>0 and min(conductance)>=0 and airCapacity>0,"Invalid thermal mass");
+  active=if time>=workloadStart and time<workloadEnd then 1 else 0;
+  power=active*{cpuW,gpuW,ramW,boardW,ssd1W,ssd2W,psuW};
+  for i in 1:7 loop
+    exchange[i]=conductance[i]*(temperature[i]-(if i==2 or i==7 then lower else upper));
+    capacity[i]*der(temperature[i])=power[i]-exchange[i];
+  end for;
+  transport=airflow*airCp;
+  airCapacity*der(lower)=exchange[2]+exchange[7]+active*fanW+transport*(ambient-lower)+mixing*(upper-lower)-lowerLeak*(lower-ambient);
+  airCapacity*der(upper)=exchange[1]+exchange[3]+exchange[4]+exchange[5]+exchange[6]+transport*(lower-upper)+mixing*(lower-upper)-upperLeak*(upper-ambient);
+  heatIn=sum(power)+active*fanW;
+  heatOut=transport*(upper-ambient)+upperLeak*(upper-ambient)+lowerLeak*(lower-ambient);
+  stored=sum(capacity[i]*(temperature[i]-initial) for i in 1:7)+airCapacity*(lower+upper-2*initial);
+  der(inputEnergy)=heatIn;
+  der(outputEnergy)=heatOut;
+  annotation(experiment(StartTime=0,StopTime=900,Interval=10,Tolerance=1e-8));
+end DesktopThermal;
