@@ -4,13 +4,13 @@ An open-source laboratory for modeling, simulating and experimentally validating
 
 [Explore the laboratory](https://sguzman.github.io/domitra/)
 
-Domitra focuses on equipment that can be observed or measured in the real world, not abstract demonstrations for their own sake. The initial thermal demo is deliberately synthetic; it establishes the workflow and is not a model of a specific household.
+Domitra focuses on real-world physical and engineering systems, from computers and household equipment to vehicles and industrial machinery. Direct observation and measurement are preferred when possible, not prerequisites for a clearly labeled illustrative model. The initial thermal demo is deliberately synthetic; it establishes the workflow and is not a model of a specific household.
 
 ## Architecture
 - Modelica: canonical physical equations and reusable components.
 - OpenModelica: native simulation and reference results.
 - Static HTML/CSS/JavaScript and SVG: accessible interactive presentation, no npm or backend.
-- FMI/WebAssembly: planned portable live simulation adapter; not yet integrated.
+- WebAssembly: self-hosted OpenModelica compiler, verified in the public browser laboratory.
 - Nix: development shell; GitHub Actions: automated validation.
 
 ## Quick start
@@ -32,4 +32,4 @@ GitHub Pages: select **GitHub Actions** in Settings > Pages > Build and deployme
 
 Never commit raw household photos, addresses, serial numbers, network identifiers, occupancy logs or identifiable layouts. See [privacy policy](project/PRIVACY.md).
 
-[Current state](project/STATE.md) · [Model intake](project/INTAKE.md) · [Architecture](project/ARCHITECTURE.md)
+[Desktop digital twin campaign](project/campaigns/B01-desktop.md) · [Current state](project/STATE.md) · [Model intake](project/INTAKE.md) · [Architecture](project/ARCHITECTURE.md)

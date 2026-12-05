@@ -1,6 +1,6 @@
 # Equipment intake
 
-Start with one candidate at a time. Candidate categories are suggestions, not committed campaigns: thermal equipment, water storage, pumps, refrigeration, ventilation, appliances and irrigation.
+Start with one candidate at a time. Candidate categories are suggestions, not committed campaigns: computers, automotive systems, mechanical systems, electrical systems, industrial equipment, thermal equipment, water storage, pumps, refrigeration, ventilation, appliances and irrigation.
 
 For each candidate collect privately first:
 - Desired question (what decision or behavior should the model explain?)

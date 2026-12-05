@@ -28,3 +28,6 @@ References: https://openmodelica.org/doc/OpenModelicaUsersGuide/latest/webbrowse
 
 ## D003 — compiler asset delivery
 The upstream 1.28 JS/WASM responses observed in run 47473651965 lack Access-Control-Allow-Origin. Domitra will first support a user-selected official ZIP, pinned by SHA-256 and unpacked in the worker. No archive is uploaded or redistributed by Domitra; the user obtains it directly from upstream. This is an explicit setup step, not zero-install delivery. The public site still offers instant analytical simulation. Evaluate compliant redistribution separately, including source obligations, notices, component licenses and possible combined-work licensing; no repository license changes without approval.
+
+## D004 — B01 desktop digital twin (adopted 2026-12-05)
+Expand domain beyond home systems. Couple computing resource models with electrical, thermal and control equations in Modelica. Reuse the verified self-hosted browser compiler. Geometry-specific reduced-order thermal network and 3D visualization are authorized; OpenFOAM/CFD explicitly parked. No CFD dependency or claims of solved spatial fields. Separate geometry, parameter provenance, measurement summaries and solver results. See project/campaigns/B01-desktop.md and B01-inventory.md. Preserve privacy and distinguish hypothetical knobs from physical hardware capabilities.
