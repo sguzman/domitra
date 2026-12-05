@@ -10,4 +10,7 @@ else
   docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$work:/work" -w /work --entrypoint omc openmodelica/openmodelica:v1.27.1-minimal run-desktop-power.mos
 fi
 test -s "$work/DesktopPower_res.csv"
-node scripts/compare-desktop-power.mjs "$work/DesktopPower_res.csv"
+for scenario in DesktopPower DesktopPowerIdle DesktopPowerUncapped DesktopPowerCurve; do
+  test -s "$work/${scenario}_res.csv"
+  node scripts/compare-desktop-power.mjs "$work/${scenario}_res.csv" "$scenario"
+done

@@ -12,7 +12,14 @@ model DesktopPower "Uncalibrated desktop electrical power and energy subsystem"
   parameter Real boardPower(unit="W", min=0)=20 "Excludes explicitly modeled loads and CPU VRM";
   parameter Real fanPower(unit="W", min=0)=5;
   parameter Real cpuVrmEfficiency(min=0.01,max=1)=0.90;
-  parameter Real psuEfficiency(min=0.01,max=1)=0.88 "Constant assumed efficiency; curve later";
+  parameter Real psuEfficiency(min=0.01,max=1)=0.88 "Constant mode";
+  parameter Boolean useEfficiencyCurve=false;
+  parameter Real psuRatedDC(unit="W",min=1)=850;
+  parameter Real efficiencyLow(min=0.01,max=1)=0.75;
+  parameter Real efficiencyMid(min=0.01,max=1)=0.90;
+  parameter Real efficiencyHigh(min=0.01,max=1)=0.87;
+  Real loadFraction;
+  Real effectiveEfficiency;
   parameter Real cpuActivity(min=0,max=1)=0.8;
   parameter Real gpuActivity(min=0,max=1)=0.6;
   parameter Real memoryActivity(min=0,max=1)=0.5;
@@ -38,6 +45,8 @@ model DesktopPower "Uncalibrated desktop electrical power and energy subsystem"
   Real gpuUnservedPower(unit="W");
 equation
   assert(cpuLimit>=cpuIdle and gpuLimit>=gpuIdle,"Power caps below modeled idle are unsupported");
+  assert(psuRatedDC>0 and efficiencyLow>0 and efficiencyLow<=1 and efficiencyMid>0 and efficiencyMid<=1 and efficiencyHigh>0 and efficiencyHigh<=1,"Invalid PSU curve");
+  assert(cpuActivity>=0 and cpuActivity<=1 and gpuActivity>=0 and gpuActivity<=1 and memoryActivity>=0 and memoryActivity<=1 and storageActivity>=0 and storageActivity<=1,"Activity outside supported range");
   assert(workloadEnd>=workloadStart,"Invalid workload interval");
   assert(cpuVrmEfficiency>0 and cpuVrmEfficiency<=1 and psuEfficiency>0 and psuEfficiency<=1,"Invalid efficiency");
   active=if time>=workloadStart and time<workloadEnd then 1 else 0;
@@ -51,7 +60,11 @@ equation
   storage=storageIdle+storageDynamic*storageActivity*active;
   vrmLoss=cpuPackage*(1/cpuVrmEfficiency-1);
   dcPower=cpuPackage+gpuBoard+ram+storage+boardPower+fanPower+vrmLoss;
-  acPower=dcPower/psuEfficiency;
+  loadFraction=dcPower/psuRatedDC;
+  effectiveEfficiency=if not useEfficiencyCurve then psuEfficiency else
+    if loadFraction<=0.5 then efficiencyLow+(efficiencyMid-efficiencyLow)*max(0,loadFraction)/0.5
+    else efficiencyMid+(efficiencyHigh-efficiencyMid)*min(0.5,loadFraction-0.5)/0.5;
+  acPower=dcPower/effectiveEfficiency;
   psuLoss=acPower-dcPower;
   der(energyAC)=acPower;
   der(energyDC)=dcPower;
