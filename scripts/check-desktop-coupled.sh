@@ -9,7 +9,7 @@ if [[ "${DOMITRA_NATIVE:-0}" == 1 ]]; then
 else
   docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$work:/work" -w /work --entrypoint omc openmodelica/openmodelica:v1.27.1-minimal run-desktop-coupled.mos
 fi
-for scenario in DesktopCoupled DesktopCoupledLowPower DesktopCoupledThrottle; do
+for scenario in DesktopCoupled DesktopCoupledLowPower DesktopCoupledThrottle DesktopCoupledCache DesktopCoupledIO; do
   test -s "$work/${scenario}_res.csv"
   node scripts/compare-desktop-coupled.mjs "$work/${scenario}_res.csv" "$scenario"
 done

@@ -6,3 +6,7 @@ simulate(DesktopCoupled,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=
 getErrorString();
 simulate(DesktopCoupled,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopCoupledThrottle",simflags="-override=cpuThrottleStartK=303.15,cpuThrottleEndK=323.15");
 getErrorString();
+simulate(DesktopCoupled,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopCoupledCache",simflags="-override=useCache=true,l1Hit=1");
+getErrorString();
+simulate(DesktopCoupled,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopCoupledIO",simflags="-override=gpuHostBytesPerOp=0.02,pcieLanes=4,storageQueueDepth=1,storageRequestBytes=4096");
+getErrorString();
