@@ -1,0 +1,22 @@
+name: Hosted compiler UI
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Publish Domitra"]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  hosted:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          mkdir -p /tmp/domitra-hosted
+          DOMITRA_KEEP_ARCHIVE=1 bash scripts/stage-compiler.sh /tmp/domitra-hosted
+          node experiments/browser-compiler/hosted-ui.mjs /tmp/domitra-hosted
