@@ -11,7 +11,7 @@ git -C "$work/source" checkout "$sha"
 git -C "$work/source" submodule update --init --recursive --depth 1
 mkdir -p "$dest/compiler/licenses"
 cp "$work/source/OSMC-License.txt" "$work/source/OSMC-Runtime-License.txt" "$dest/compiler/licenses/"
-curl --fail --location --retry 3 --retry-all-errors --max-time 30 https://raw.githubusercontent.com/spdx/license-list-data/v3.26/text/AGPL-3.0-only.txt -o "$dest/compiler/licenses/AGPL-3.0.txt"
+cp third-party/licenses/AGPL-3.0.txt "$dest/compiler/licenses/AGPL-3.0.txt"
 grep -q "GNU AFFERO GENERAL PUBLIC LICENSE" "$dest/compiler/licenses/AGPL-3.0.txt"
 # Include dependency license inventory and exact Rust dependency sources where available.
 find "$work/source" -type f \( -iname "*license*" -o -iname "copying*" -o -iname "notice*" \) -printf "%P\n" | sort > "$dest/compiler/license-inventory.txt"
