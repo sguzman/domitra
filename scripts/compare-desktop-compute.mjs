@@ -1,0 +1,33 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const [head,...rows]=readFileSync(process.argv[2],'utf8').trim().split(/\r?\n/);
+const keys=head.split(',').map(s=>s.replaceAll('"','').trim());
+const data=rows.map(line=>Object.fromEntries(line.split(',').map((v,i)=>[keys[i],Number(v)])));
+const near=(a,b,tol=1e-5)=>assert(Number.isFinite(a)&&Math.abs(a-b)<=tol,JSON.stringify({actual:a,expected:b,tol}));
+const scenario=process.argv[3];
+const cases={DesktopCompute:[3600,8,20,2000,30000],DesktopComputeFastRAM:[6000,8,20,2000,30000],DesktopComputeBound:[3600,100,100,2000,30000],DesktopComputeIdle:[3600,8,20,0,0]};
+assert(Object.hasOwn(cases,scenario));
+const [rate,ci,gi,cd,gd]=cases[scenario];
+const dram=rate*16/1000,vram=19.5*384/8;
+const cc=16*4.5*16*0.75,gc=1.5*20000*0.65;
+const cm=dram*0.75*ci,gm=vram*0.75*gi;
+const cpu=Math.min(cd,cc,cm),gpu=Math.min(gd,gc,gm);
+const bottleneck=(d,c,m)=>d===0?0:d<=Math.min(c,m)?1:c<=m?2:3;
+for(const r of data){
+  const t=r.time,a=r.active;
+  assert(a===0||a===1);
+  if(t<59.999||t>660.001)near(a,0);
+  if(t>60.001&&t<659.999)near(a,1);
+  near(r.dramTheoreticalGBs,dram);near(r.vramTheoreticalGBs,vram);
+  near(r.cpuComputeGops,cc);near(r.gpuComputeGops,gc);
+  near(r.cpuMemoryGops,cm);near(r.gpuMemoryGops,gm);
+  near(r.cpuAchievedGops,cpu*a);near(r.gpuAchievedGops,gpu*a);
+  near(r.cpuDramGBs,cpu*a/ci);near(r.gpuVramGBs,gpu*a/gi);
+  near(r.cpuBottleneck,a*bottleneck(cd,cc,cm));
+  near(r.gpuBottleneck,a*bottleneck(gd,gc,gm));
+  const dt=Math.max(0,Math.min(600,t-60));
+  near(r.cpuCompletedGops,cpu*dt,0.5);
+  near(r.gpuCompletedGops,gpu*dt,5);
+}
+near(data.at(-1).time,900);assert(data.length>=91);
+console.log(JSON.stringify({scenario,samples:data.length,cpuGops:cpu,gpuGops:gpu,dramGBs:dram,vramGBs:vram,cpuBottleneck:bottleneck(cd,cc,cm),gpuBottleneck:bottleneck(gd,gc,gm)}));

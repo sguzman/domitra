@@ -1,0 +1,10 @@
+loadFile("DesktopCompute.mo");
+getErrorString();
+simulate(DesktopCompute,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv");
+getErrorString();
+simulate(DesktopCompute,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopComputeFastRAM",simflags="-override=dramMTs=6000");
+getErrorString();
+simulate(DesktopCompute,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopComputeBound",simflags="-override=cpuIntensity=100,gpuIntensity=100");
+getErrorString();
+simulate(DesktopCompute,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopComputeIdle",simflags="-override=cpuDemandGops=0,gpuDemandGops=0");
+getErrorString();
