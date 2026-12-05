@@ -31,7 +31,7 @@ async function mount(){
  const status=document.querySelector('#geometryStatus'),select=document.querySelector('#desktopComponent');
  try{
  const r=await fetch(new URL('./data/desktop-geometry.json',import.meta.url));if(!r.ok)throw Error('Geometry unavailable');const g=await r.json();
- let yaw=.5,pitch=.22,zoom=1,selected='gpu',drag=null;
+ let yaw=.5,pitch=.22,zoom=1,selected='gpu',drag=null,sample=null;
  const ns='http://www.w3.org/2000/svg';
  const el=(name,attrs)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
  for(const c of g.components){const o=document.createElement('option');o.value=c.id;o.textContent=c.label;select.append(o);}
@@ -39,13 +39,16 @@ async function mount(){
  function render(){
   svg.replaceChildren();
   for(const shape of scene(g,yaw,pitch,zoom)){
-   const p=el('polygon',{points:shape.points,fill:shape.color,'fill-opacity':shape.opacity,stroke:shape.id===selected?'#ffe4a6':'#17232b','stroke-width':shape.id===selected?2:0.8,'data-component':shape.id});
+   const c=g.components.find(c=>c.id===shape.id),t=sample?.temperatures[c.thermalNode];
+   const color=Number.isFinite(t)?'hsl('+Math.max(0,Math.min(210,210-(t-25)*3))+' 75% 50%)':shape.color;
+   const p=el('polygon',{points:shape.points,fill:color,'fill-opacity':shape.opacity,stroke:shape.id===selected?'#ffe4a6':'#17232b','stroke-width':shape.id===selected?2:0.8,'data-component':shape.id});
    svg.append(p);
   }
   for(const [a,b] of caseEdges(g,yaw,pitch,zoom))svg.append(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#82939d','stroke-opacity':.38,'stroke-width':1,'pointer-events':'none'}));
   const c=g.components.find(c=>c.id===selected);
-  status.textContent=c.label+' · '+c.size.map(v=>Math.round(v*1000)).join(' × ')+' mm · '+c.zone+' zone · assumed dimensions';
+  status.textContent=c.label+' · '+c.size.map(v=>Math.round(v*1000)).join(' × ')+' mm · '+c.zone+' zone · assumed dimensions'+(Number.isFinite(sample?.temperatures[c.thermalNode])?' · '+sample.temperatures[c.thermalNode].toFixed(1)+' °C':'');
  }
+ window.addEventListener('desktop-sample',e=>{sample=e.detail;render();});
  select.addEventListener('change',()=>{selected=select.value;render();});
  svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,id:e.target.getAttribute('data-component')};svg.setPointerCapture(e.pointerId);});
  svg.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.008;pitch=Math.max(-1.3,Math.min(1.3,pitch+(e.clientY-drag.y)*.008));drag.x=e.clientX;drag.y=e.clientY;render();});
