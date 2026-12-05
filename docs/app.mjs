@@ -50,8 +50,8 @@ function showCompilerProgress({stage,loaded,total}){
  const messages={initialize:'Initializing Modelica compiler…',model:'Loading model…',simulate:'Compiling and solving model…',results:'Reading simulation results…'};
  if(stage==='download'){
   const mb=(loaded/1048576).toFixed(1);
-  if(total>0&&loaded<=total){bar.max=total;bar.value=loaded;$('engineStatus').textContent='Downloading compiler · '+mb+' / '+(total/1048576).toFixed(1)+' MiB ('+Math.floor(100*loaded/total)+'%)';}
-  else $('engineStatus').textContent='Downloading compiler · '+mb+' MiB received';
+  if(total>0&&loaded<=total){bar.max=total;bar.value=loaded;$('engineStatus').textContent='Loading compiler · '+mb+' / '+(total/1048576).toFixed(1)+' MiB ('+Math.floor(100*loaded/total)+'%)';}
+  else $('engineStatus').textContent='Loading compiler · '+mb+' MiB received';
  }else $('engineStatus').textContent=messages[stage]||'Running Modelica…';
 }
 $('compile').addEventListener('click',async()=>{
