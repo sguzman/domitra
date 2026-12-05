@@ -19,6 +19,18 @@ find "$work/source/OMCompiler/Compiler/OpenModelica.rs" -name Cargo.lock -print
 # Fetch registry sources directly from all checked-in lockfiles; the upstream
 # workspace has generated targets absent until its bootstrap build.
 python3 scripts/collect-locked-crates.py "$work/source/OMCompiler/Compiler/OpenModelica.rs" "$work/source/domitra-locked-crates"
+# Exact non-registry dependency identified in the upstream workspace lock.
+git clone --no-checkout https://github.com/sjoelund/libffi-rs.git "$work/source/domitra-locked-git/libffi-rs"
+git -C "$work/source/domitra-locked-git/libffi-rs" checkout 9f98f03d0ce7e50fa3d9723f664ea5ededd0c24e
+git -C "$work/source/domitra-locked-git/libffi-rs" submodule update --init --recursive
+git -C "$work/source/domitra-locked-git/libffi-rs" submodule status --recursive > "$dest/compiler/libffi-submodules.txt"
+# Fail closed if any additional git or registry source appears.
+python3 - "$work/source/domitra-locked-crates/non-registry-sources.txt" <<'PY'
+import pathlib, sys
+lines = pathlib.Path(sys.argv[1]).read_text().splitlines()
+expected = "git+https://github.com/sjoelund/libffi-rs?branch=cargo-xwin-assembler#9f98f03d0ce7e50fa3d9723f664ea5ededd0c24e"
+assert lines and all(line.split("\t")[-1] == expected for line in lines), lines
+PY
 printf 'AGPL version 3\n' > "$dest/compiler/OSMC-USAGE-MODE.txt"
 git -C "$work/source" submodule status --recursive > "$dest/compiler/source-submodules.txt"
 # Preserve exact source checkout including submodules, without git metadata.

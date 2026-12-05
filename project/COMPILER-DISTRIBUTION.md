@@ -32,3 +32,5 @@ Candidate run 47522220346 successfully checked out recursive upstream submodules
 SPDX URL tag typo caused second candidate failure. License text now vendored verbatim from https://github.com/spdx/license-list-data/blob/v3.26.0/text/AGPL-3.0-only.txt (34,020 characters returned by GitHub). No network license download required.
 
 Cargo vendor requires generated workspace targets unavailable in the raw source checkout. Collect all registry crate source archives directly from exact Cargo.lock checksums instead; explicitly inventory non-registry dependencies for follow-up. Candidate test pending.
+
+Candidate 47524915294 passed, 789 MiB compiler package including 701 MiB source. 741 registry archives verified; one git source identified from exact upstream Cargo.lock: https://github.com/sjoelund/libffi-rs/tree/9f98f03d0ce7e50fa3d9723f664ea5ededd0c24e. Added recursive pinned checkout and inventory gate. Package is below 1 GiB in this run, but revised size and corresponding source completeness remain pending.
