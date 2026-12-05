@@ -1,0 +1,4 @@
+loadFile("DesktopPower.mo");
+getErrorString();
+simulate(DesktopPower,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv");
+getErrorString();

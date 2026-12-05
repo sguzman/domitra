@@ -17,3 +17,4 @@ jobs:
       - run: node --test tests/*.test.mjs
       - run: node --check docs/app.mjs
       - run: bash scripts/check-model.sh
+      - run: bash scripts/check-desktop-power.sh
