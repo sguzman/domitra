@@ -23,3 +23,6 @@ Next: test actual GET CORS for archive and compiler assets; if absent, request u
 
 ## GET diagnostics (2026-12-05)
 Run 47521132108 confirmed HTTP 206 for all three upstream assets, with COOP/COEP but no Access-Control-Allow-Origin. Direct download cannot currently work in a normal cross-origin browser. All five workflows for e5df941 passed, including hosted UI run 47521166624. Disable the speculative download button until upstream support exists. Request CORS for the pinned ZIP or pursue a separately reviewed compliant mirror; no external request sent. No binary redistribution performed.
+
+## Self-hosting decision
+Owner explicitly selected self-hosting. Candidate packaging now stages pinned compiler bytes, exact recursive source checkout, OSMC and AGPL license texts and usage-mode declaration. Candidate CI deliberately does not deploy or upload binaries while source completeness is unverified. Inspect upstream build scripts and third-party dependency inventory, including generated code and Rust dependencies; confirm corresponding source and license notices and Pages size budget. Then enable same-origin assets in Pages and test the real hosted button without a file selection. Runtime license separately permits BSD-3-Clause, AGPLv3 or OSMC-PL; compiler distribution uses AGPLv3 mode. Domitra license remains unchanged.

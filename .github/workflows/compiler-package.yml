@@ -1,0 +1,22 @@
+name: Prepare self-hosted compiler candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/prepare-hosted-compiler.sh'
+      - '.github/workflows/compiler-package.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/prepare-hosted-compiler.sh /tmp/domitra-candidate
+      - name: Inventory source and license materials
+        run: |
+          du -ah /tmp/domitra-candidate/compiler | sort -rh | head -40 || true
+          cat /tmp/domitra-candidate/compiler/source-submodules.txt
+          tar -tzf /tmp/domitra-candidate/compiler/source.tar.gz | grep -E 'Cargo.lock|build-runtime.sh|LICENSE|License' | head -100 || true
