@@ -9,7 +9,7 @@ if [[ "${DOMITRA_NATIVE:-0}" == 1 ]]; then
 else
   docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$work:/work" -w /work --entrypoint omc openmodelica/openmodelica:v1.27.1-minimal run-desktop-thermal.mos
 fi
-for scenario in DesktopThermal DesktopThermalPassive DesktopThermalIdle; do
+for scenario in DesktopThermal DesktopThermalPassive DesktopThermalIdle DesktopThermalFan DesktopThermalRestricted; do
   test -s "$work/${scenario}_res.csv"
   node scripts/compare-desktop-thermal.mjs "$work/${scenario}_res.csv" "$scenario"
 done
