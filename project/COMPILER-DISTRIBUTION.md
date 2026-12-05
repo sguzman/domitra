@@ -26,3 +26,5 @@ Run 47521132108 confirmed HTTP 206 for all three upstream assets, with COOP/COEP
 
 ## Self-hosting decision
 Owner explicitly selected self-hosting. Candidate packaging now stages pinned compiler bytes, exact recursive source checkout, OSMC and AGPL license texts and usage-mode declaration. Candidate CI deliberately does not deploy or upload binaries while source completeness is unverified. Inspect upstream build scripts and third-party dependency inventory, including generated code and Rust dependencies; confirm corresponding source and license notices and Pages size budget. Then enable same-origin assets in Pages and test the real hosted button without a file selection. Runtime license separately permits BSD-3-Clause, AGPLv3 or OSMC-PL; compiler distribution uses AGPLv3 mode. Domitra license remains unchanged.
+
+Candidate run 47522220346 successfully checked out recursive upstream submodules but failed retrieving AGPL text from gnu.org (connection reset). Retry uses SPDX license-list-data v3.26 canonical text and collects dependency license inventory plus Rust vendor sources when workspace lock exists. This remains a candidate, not a compliance certification.
