@@ -2,10 +2,11 @@ name: Browser runtime integration
 on:
   push:
     branches: [main]
-    paths: ['docs/**','scripts/stage-compiler.sh','experiments/browser-compiler/**','.github/workflows/runtime.yml']
+    paths: ['docs/**','experiments/browser-compiler/integration.html','experiments/browser-compiler/chrome-probe.mjs','.github/workflows/runtime.yml']
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   integration:
     runs-on: ubuntu-latest
@@ -16,15 +17,41 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          mkdir -p /tmp/domitra-runtime
-          cp -a docs/. /tmp/domitra-runtime/
-          DOMITRA_KEEP_ARCHIVE=1 bash scripts/stage-compiler.sh /tmp/domitra-runtime
-          cp experiments/browser-compiler/integration.html /tmp/domitra-runtime/probe.html
-          node experiments/browser-compiler/chrome-probe.mjs /tmp/domitra-runtime
-          rm -rf /tmp/domitra-runtime/compiler
-          cp experiments/browser-compiler/archive-integration.html /tmp/domitra-runtime/probe.html
-          node experiments/browser-compiler/chrome-probe.mjs /tmp/domitra-runtime
-      - name: Inspect upstream cross-origin headers
+          mkdir -p _site
+          cp -a docs/. _site/
+          cp -a models _site/models
+      - name: Restore validated compiler cache
+        id: compiler-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: _site/compiler
+          key: domitra-compiler-7f5f8c9-recovery-v1
+      - name: Recover previously validated compiler distribution
+        if: steps.compiler-cache.outputs.cache-hit != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          run-id: 47552116742
+          github-token: ${{ github.token }}
+          path: /tmp/domitra-validated
+      - name: Stage recovered compiler and verify integrity
+        if: steps.compiler-cache.outputs.cache-hit != 'true'
         run: |
-          curl -sSI -H 'Origin: https://sguzman.github.io' https://playground.openmodelica.org/1.28/omc/OpenModelicaCompiler.js
-          curl -sSI -H 'Origin: https://sguzman.github.io' https://playground.openmodelica.org/1.28/omc/OpenModelicaCompiler_bg.wasm
+          bash scripts/recover-hosted-compiler.sh /tmp/domitra-validated/artifact.tar _site
+      - name: Preserve compiler distribution for subsequent builds
+        if: steps.compiler-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: _site/compiler
+          key: domitra-compiler-7f5f8c9-recovery-v1
+      - name: Check compiler distribution
+        run: |
+          cd _site/compiler
+          sha256sum -c SHA256SUMS
+          grep -F 'Source revision: 7f5f8c9a3e31b4e2dc0e168e28acb5ae35b64e45' README.txt
+          test -s omc/OpenModelicaCompiler.js
+          test -d wasm-blobs
+          test -s licenses/AGPL-3.0.txt
+      - run: |
+          cp experiments/browser-compiler/integration.html _site/probe.html
+          node experiments/browser-compiler/chrome-probe.mjs _site

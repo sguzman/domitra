@@ -1,13 +1,7 @@
 name: Browser compiler feasibility
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'experiments/browser-compiler/**'
-      - 'scripts/probe-compiler.sh'
-      - 'models/ThermalMass.mo'
-      - 'docs/thermal.mjs'
-      - '.github/workflows/browser-compiler.yml'
+  # Historical upstream ZIP probe: deliberately manual because the mutable upstream
+  # archive no longer matches the pinned digest. Do not silently repin.
   workflow_dispatch:
 permissions:
   contents: read
