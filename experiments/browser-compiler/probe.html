@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Domitra browser compiler probe</title><pre id="result">Running</pre><script type="module">
+const w=new Worker('./worker.mjs',{type:'module'});
+w.onmessage=e=>{window.probeResult=e.data;document.getElementById('result').textContent=JSON.stringify(e.data,null,2);w.terminate();};
+w.onerror=e=>{window.probeResult={ok:false,error:e.message};document.getElementById('result').textContent=JSON.stringify(window.probeResult);w.terminate();};
+</script></html>

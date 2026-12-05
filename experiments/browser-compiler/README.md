@@ -1,0 +1,5 @@
+# B00-W: OpenModelica browser feasibility
+
+This experiment uses the upstream public WASM compiler interface described in web-simulate-test.mjs (see project/ARCHITECTURE.md), not a reimplementation of the model. It tests default and modified heat input, three sample times, and genuine model loading/simulation in both Node and a browser worker. The browser test deliberately uses an HTTP localhost server without COOP/COEP to approximate Pages' header constraints. No npm install.
+
+Run `bash scripts/probe-compiler.sh` with Node 22+, curl, unzip, and Chrome/Chromium installed. Optionally set CHROME to its executable. The upstream archive is downloaded temporarily; the test prints the archive SHA-256, total expanded size, and license-like filenames (not a legal review). The archive is mutable within the version channel; pin verified bytes before shipping. A pass here does not certify hosted Pages behavior or arbitrary Modelica library support. The synthetic model has no external libraries. A failure is a feasibility finding, not an excuse to replace live simulation with cached traces.

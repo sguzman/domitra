@@ -1,0 +1,12 @@
+import {readFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {checkCompiler} from './check.mjs';
+const root=resolve(process.argv[2]);
+const omc=await import(pathToFileURL(join(root,'omc/OpenModelicaCompiler.js')).href);
+omc.initSync({module:readFileSync(join(root,'omc/OpenModelicaCompiler_bg.wasm'))});
+omc.omc_set_env('OPENMODELICAHOME','/usr');
+if(!omc.omc_init())throw Error('omc_init failed');
+globalThis.__omcWasmBlob=file=>{try{return new Uint8Array(readFileSync(join(root,'wasm-blobs',file)));}catch{return null;}};
+omc.omc_enable_wasm_blobs();
+console.log(JSON.stringify(checkCompiler(omc,readFileSync(join(root,'ThermalMass.mo'),'utf8')),null,2));
