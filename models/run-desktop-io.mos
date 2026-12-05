@@ -1,0 +1,10 @@
+loadFile("DesktopIO.mo");
+getErrorString();
+simulate(DesktopIO,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv");
+getErrorString();
+simulate(DesktopIO,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopIONarrow",simflags="-override=pcieLanes=4,storageLanes=1");
+getErrorString();
+simulate(DesktopIO,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopIOQueue",simflags="-override=queueDepth=1,requestBytes=4096");
+getErrorString();
+simulate(DesktopIO,startTime=0,stopTime=900,numberOfIntervals=90,tolerance=1e-8,outputFormat="csv",fileNamePrefix="DesktopIOIdle",simflags="-override=hostToDeviceDemandGBs=0,deviceToHostDemandGBs=0,storageDemandMBs=0");
+getErrorString();

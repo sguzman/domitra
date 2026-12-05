@@ -20,3 +20,4 @@ jobs:
       - run: bash scripts/check-desktop-power.sh
 
       - run: bash scripts/check-desktop-compute.sh
+      - run: bash scripts/check-desktop-io.sh
