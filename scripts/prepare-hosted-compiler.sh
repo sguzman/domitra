@@ -21,7 +21,9 @@ find "$work/source/OMCompiler/Compiler/OpenModelica.rs" -name Cargo.lock -print
 python3 scripts/collect-locked-crates.py "$work/source/OMCompiler/Compiler/OpenModelica.rs" "$work/source/domitra-locked-crates"
 # Exact non-registry dependency identified in the upstream workspace lock.
 git clone --no-checkout https://github.com/sjoelund/libffi-rs.git "$work/source/domitra-locked-git/libffi-rs"
-git -C "$work/source/domitra-locked-git/libffi-rs" checkout 9f98f03d0ce7e50fa3d9723f664ea5ededd0c24e
+git -C "$work/source/domitra-locked-git/libffi-rs" fetch origin 9f98f03d0ce7e50fa3d9723f664ea5ededd0c24e
+git -C "$work/source/domitra-locked-git/libffi-rs" checkout --detach FETCH_HEAD
+test "$(git -C "$work/source/domitra-locked-git/libffi-rs" rev-parse HEAD)" = 9f98f03d0ce7e50fa3d9723f664ea5ededd0c24e
 git -C "$work/source/domitra-locked-git/libffi-rs" submodule update --init --recursive
 git -C "$work/source/domitra-locked-git/libffi-rs" submodule status --recursive > "$dest/compiler/libffi-submodules.txt"
 # Fail closed if any additional git or registry source appears.
