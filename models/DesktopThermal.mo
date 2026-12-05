@@ -1,6 +1,6 @@
 model DesktopThermal "Uncalibrated two-zone desktop thermal network"
   parameter Real ambient(unit="K")=298.15;
-  parameter Real initial(unit="K")=298.15;
+  parameter Real initialTemperature(unit="K")=298.15;
   parameter Real cpuW(unit="W",min=0)=120;
   parameter Real gpuW(unit="W",min=0)=55;
   parameter Real ramW(unit="W",min=0)=12;
@@ -20,9 +20,9 @@ model DesktopThermal "Uncalibrated two-zone desktop thermal network"
   parameter Real conductance[7](each unit="W/K",each min=0)={4,5,1,3,0.5,0.5,4};
   parameter Real airCapacity(unit="J/K",min=1)=80;
   Real active;
-  output Real temperature[7](each unit="K",each start=initial,each fixed=true);
-  output Real lower(unit="K",start=initial,fixed=true);
-  output Real upper(unit="K",start=initial,fixed=true);
+  output Real temperature[7](each unit="K",each start=initialTemperature,each fixed=true);
+  output Real lower(unit="K",start=initialTemperature,fixed=true);
+  output Real upper(unit="K",start=initialTemperature,fixed=true);
   output Real heatIn(unit="W");
   output Real heatOut(unit="W");
   output Real stored(unit="J");
@@ -47,7 +47,7 @@ equation
   airCapacity*der(upper)=exchange[1]+exchange[3]+exchange[4]+exchange[5]+exchange[6]+transport*(lower-upper)+mixing*(lower-upper)-upperLeak*(upper-ambient);
   heatIn=sum(power)+active*fanW;
   heatOut=transport*(upper-ambient)+upperLeak*(upper-ambient)+lowerLeak*(lower-ambient);
-  stored=sum(capacity[i]*(temperature[i]-initial) for i in 1:7)+airCapacity*(lower+upper-2*initial);
+  stored=sum(capacity[i]*(temperature[i]-initialTemperature) for i in 1:7)+airCapacity*(lower+upper-2*initialTemperature);
   der(inputEnergy)=heatIn;
   der(outputEnergy)=heatOut;
   annotation(experiment(StartTime=0,StopTime=900,Interval=10,Tolerance=1e-8));
