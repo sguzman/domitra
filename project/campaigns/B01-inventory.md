@@ -27,3 +27,5 @@ Next: implement allowlisted collector and manufacturer specification ledger; ide
 Initial collector implemented in tools/inventory: dependency-free Rust, numeric allowlist, optional NVIDIA queries, CPU frequency policies, OS usable memory, NVMe namespace capacities, and sensor availability. Unit and fixture privacy tests plus CI JSON schema smoke check added. Actual owner capture is not yet requested or performed. DRAM operating configuration, CPU power, negotiated PCIe links, cooler/case/PSU and manufacturer specification ledger remain outstanding.
 
 Collector CI 47547428987 passed; see B01-specifications.md for sourced first-pass component ceilings. Actual local capture and missing fields remain outstanding.
+
+Calibration and consolidated QA protocol prepared in B01-calibration.md. Actual intake, read-only collector execution and workload measurement still require owner participation/approval; no results invented.
