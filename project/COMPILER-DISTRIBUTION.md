@@ -30,3 +30,5 @@ Owner explicitly selected self-hosting. Candidate packaging now stages pinned co
 Candidate run 47522220346 successfully checked out recursive upstream submodules but failed retrieving AGPL text from gnu.org (connection reset). Retry uses SPDX license-list-data v3.26 canonical text and collects dependency license inventory plus Rust vendor sources when workspace lock exists. This remains a candidate, not a compliance certification.
 
 SPDX URL tag typo caused second candidate failure. License text now vendored verbatim from https://github.com/spdx/license-list-data/blob/v3.26.0/text/AGPL-3.0-only.txt (34,020 characters returned by GitHub). No network license download required.
+
+Cargo vendor requires generated workspace targets unavailable in the raw source checkout. Collect all registry crate source archives directly from exact Cargo.lock checksums instead; explicitly inventory non-registry dependencies for follow-up. Candidate test pending.
