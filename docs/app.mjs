@@ -23,6 +23,21 @@ function render(){
  const d=samples.map(([s,v],i)=>(i?'L':'M')+x(s)+' '+y(v)).join(' ');
  $('plot').innerHTML=lines.join('')+'<text x="8" y="15">°C</text><text x="580" y="245" text-anchor="end">minutes</text><path d="M58 '+y(p.Ta)+' H580" stroke="#a4b0b4" stroke-dasharray="6 5" fill="none"/><path d="'+d+'" stroke="#77cbbb" stroke-width="3" fill="none"/><path d="M'+x(t)+' 24 V210" stroke="#e6a65c" stroke-dasharray="3 4"/><circle cx="'+x(t)+'" cy="'+y(T)+'" r="5" fill="#e6a65c"/>';
 }
-$('cursor').addEventListener('input',render);
-$('reset').addEventListener('click',()=>{Object.assign(p,defaults);for(const [k,,,,,unit] of specs){$('param-'+k).value=p[k];$('out-'+k).textContent=p[k]+' '+unit;}$('cursor').value=0;render();});
+let playing=false, frame=0, previous=null, elapsed=0;
+function stop(){playing=false;cancelAnimationFrame(frame);previous=null;$('play').textContent='Play simulation';$('play').setAttribute('aria-pressed','false');}
+function tick(now){
+ if(!playing)return;
+ if(previous!==null)elapsed+=Math.min(250,now-previous)/1000*Number($('speed').value);
+ previous=now;
+ $('cursor').value=Math.min(60,Math.floor(elapsed));render();
+ if(elapsed>=60){stop();return;}
+ frame=requestAnimationFrame(tick);
+}
+$('play').addEventListener('click',()=>{
+ if(playing){stop();return;}
+ elapsed=Number($('cursor').value);if(elapsed>=60){elapsed=0;$('cursor').value=0;render();}
+ playing=true;previous=null;$('play').textContent='Pause simulation';$('play').setAttribute('aria-pressed','true');frame=requestAnimationFrame(tick);
+});
+$('cursor').addEventListener('input',()=>{elapsed=Number($('cursor').value);render();});
+$('reset').addEventListener('click',()=>{stop();elapsed=0;Object.assign(p,defaults);for(const [k,,,,,unit] of specs){$('param-'+k).value=p[k];$('out-'+k).textContent=p[k]+' '+unit;}$('cursor').value=0;render();});
 render();

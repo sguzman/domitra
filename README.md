@@ -28,7 +28,7 @@ Open http://localhost:8080/ . To validate the Modelica reference against the web
 - `scripts/`: local validation and serving
 - `project/`: architecture, intake, privacy and handoff
 
-GitHub Pages: use **Deploy from a branch**, main, /docs (main/root also redirects to docs). No custom deployment workflow is required in branch mode.
+GitHub Pages: select **GitHub Actions** in Settings > Pages > Build and deployment > Source. The Publish Domitra workflow tests and publishes docs/ plus canonical Modelica sources. Its deployment is independent of the native compiler job. If no run starts automatically after selecting the source, use Actions > Publish Domitra > Run workflow on main.
 
 Never commit raw household photos, addresses, serial numbers, network identifiers, occupancy logs or identifiable layouts. See [privacy policy](project/PRIVACY.md).
 

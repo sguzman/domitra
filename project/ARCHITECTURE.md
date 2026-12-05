@@ -11,3 +11,11 @@ Prefer SVG diagrams for readable physical connections and interactive state; add
 Validation levels: synthetic -> specified (sources documented) -> simulated (native run recorded) -> calibrated (measurements fitted) -> independently validated (held-out measurements compared with tolerances). A successful numerical test does not prove real-world accuracy.
 
 The initial model is a single lumped thermal mass: C*dT/dt = P-G*(T-Ta). No claim of detailed airflow, temperature gradients or actual hardware behavior.
+
+## D002 — browser simulation and deployment
+
+User confirmed live interactive simulation is a project requirement. Every published model must support meaningful parameter changes and recalculation in the browser; a precomputed trace alone is not sufficient. Visuals should expose the evolving physical state, with pause/play/time inspection where appropriate. The synthetic analytic adapter computes fresh results locally and is not a Modelica runtime.
+
+Full browser Modelica compilation is a distinct target, not a prerequisite for the first static deployment. OpenModelica's development web build documents wasm-jit and self-hosted archives: https://openmodelica.org/doc/OpenModelicaUsersGuide/latest/webbrowser.html . Prototype a pinned build, verify licensing, asset sizes, required cross-origin isolation/worker headers on Pages, library resolution, parameters, failure handling and numerical agreement with native omc. If full compilation cannot run reliably on static hosting, investigate precompiled model-specific WebAssembly/FMI as the live runtime. Do not silently substitute cached traces or claim integration before testing. An external official playground link is a convenience only, not integration. Use only synthetic or publication-approved models.
+
+Publish via a dedicated GitHub Actions Pages workflow. Static publishing must not be blocked by a lengthy native simulation, but it must pass web checks. The repository Pages source setting may require owner action.
